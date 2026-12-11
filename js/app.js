@@ -1,0 +1,1404 @@
+/* ===== Karoron ki Dukaan — app.js (English Luxury E-Commerce Edition) ===== */
+const IMG = p => 'assets/' + p;
+
+const CATS = {
+  essentials: 'Consecrated Essentials',
+  fragrances: 'Sacred Fragrances',
+  ritual: 'Ritual Water & Tilak',
+  books: 'Sacred Books',
+  vastu: 'Vastu & Crystal',
+};
+
+const PRODUCTS = [
+  // ===== CONSECRATED ESSENTIALS =====
+  {
+    id: 'wallet',
+    name: 'Karodon Ka Wallet',
+    cat: 'essentials',
+    badge: 'SIGNATURE BESTSELLER',
+    badgeTone: 'gold',
+    price: 4000,
+    mrp: null,
+    rating: 5.0,
+    reviews: 380,
+    img: IMG('wallet.jpg'),
+    tagline: 'Divine Blessing & Sacred Geometry Leather Abundance Anchor',
+    desc: 'The flagship piece of Karoron ki Dukaan, Karodon Ka Wallet is crafted in alignment with sacred geometry and intentional prosperity principles. Made from rich forest-green leather with gold-tone hardware, it includes dedicated compartments arranged for mindful wealth retention and daily gratitude.',
+    feats: [
+      'Rich forest-green genuine leather with brushed-gold accents',
+      'Sacred geometry compartment layout for disciplined wealth habits',
+      'Includes matching consecrated abundance sleeve & token slot',
+      'Flagship signature piece of Karoron ki Dukaan',
+    ],
+  },
+  {
+    id: 'dollar',
+    name: 'Karodon Ka Dollar',
+    cat: 'essentials',
+    badge: 'SACRED ANCHOR',
+    badgeTone: 'teal',
+    price: 888,
+    mrp: null,
+    rating: 5.0,
+    reviews: 460,
+    img: IMG('dollar.jpg'),
+    tagline: 'Golden Abundance Energy Anchor & Goal Manifestation Token',
+    desc: 'Carry a tangible reminder of clarity and financial intention with the authentically energized Karodon Ka Dollar. Crafted with fine gold-foil detailing and housed in an emerald keepsake sleeve for your wallet, safe, or workspace.',
+    feats: [
+      'Precision gold-foil embossed prosperity token',
+      'Presented in a signature emerald keepsake folder',
+      'Ideal abundance anchor for wallet, home vault, or cash counter',
+    ],
+  },
+  {
+    id: 'hamper',
+    name: 'Karodon Ka Hamper',
+    cat: 'essentials',
+    badge: 'ROYAL VAULT',
+    badgeTone: 'gold',
+    price: 15000,
+    mrp: null,
+    rating: 5.0,
+    reviews: 197,
+    img: IMG('hamper.jpeg'),
+    tagline: 'The Complete Consecrated Prosperity Vault & Gift Ensemble',
+    desc: 'The complete curated ensemble bringing together the flagship Karodon Ka Wallet, a bifold companion wallet, consecrated Karodon Ka Dollar tokens, and sacred fragrance accents in a luxury keepsake box.',
+    feats: [
+      'Signature Karodon Ka Wallet & companion pocket bifold',
+      'Multiple consecrated Karodon Ka Dollar prosperity tokens',
+      'Curated sacred fragrance & ritual accents',
+      'Packaged in a presentation-ready luxury gift box',
+    ],
+  },
+  {
+    id: 'cup',
+    name: 'Karodon Ka Cup',
+    cat: 'essentials',
+    badge: 'MORNING RITUAL',
+    badgeTone: 'teal',
+    price: 1300,
+    mrp: null,
+    rating: 5.0,
+    reviews: 150,
+    img: IMG('cup.jpg'),
+    tagline: 'Sacred Morning Ritual Mug for Wealth Consciousness',
+    desc: 'Begin every morning with calm, high-frequency intention. Each sip from Karodon Ka Cup reinforces grounded affirmations of abundance, gratitude, and clarity. Crafted from durable, glossy high-grade ceramic.',
+    feats: [
+      'High-frequency morning affirmation design',
+      'Reinforces gratitude and mindful wealth habits daily',
+      'Dishwasher and microwave safe high-grade ceramic',
+    ],
+  },
+  {
+    id: 'passport',
+    name: 'Karodon Ki Yatra Passport Cover',
+    cat: 'essentials',
+    badge: 'GLOBAL TRAVELER',
+    badgeTone: 'teal',
+    price: 1300,
+    mrp: null,
+    rating: 5.0,
+    reviews: 110,
+    img: IMG('passport.jpg'),
+    tagline: 'Prosperity Travel Armor for Global Horizons & Smooth Journeys',
+    desc: 'Protect your most important travel document with the Karodon Ki Yatra Passport Cover. Thoughtfully designed with golden stitching and global motifs to serve as a calm, confident companion across every border.',
+    feats: [
+      'Durable textured black leatherette with contrast gold stitching',
+      'Embossed global map artwork & snug passport pocket',
+      'Designed as an intentional travel companion for business & leisure',
+    ],
+  },
+
+  // ===== SACRED FRAGRANCES =====
+  {
+    id: 'khushboo',
+    name: 'Karodon Ki Khushboo',
+    cat: 'fragrances',
+    badge: 'LIMITED RESERVE',
+    badgeTone: 'gold',
+    price: 6000,
+    mrp: 9999,
+    rating: 5.0,
+    reviews: 245,
+    img: IMG('khushboo.jpg'),
+    tagline: 'Vedic High-Frequency Aura & Prosperity Spatial Mist',
+    desc: 'Karodon Ki Khushboo is a rare divine fragrance formulated with 100% pure natural extracts. Long-lasting high-vibration aroma designed for spiritual aura cleansing and shifting personal and living spaces toward luxury, peace, and abundance.',
+    feats: [
+      '100% pure natural botanical extracts',
+      'Long-lasting high-vibration aroma for aura & space cleansing',
+      'Shifts home and workspace atmosphere toward calm abundance',
+    ],
+  },
+  {
+    id: 'perfume',
+    name: 'Karodon Ka Itr (Attar)',
+    cat: 'fragrances',
+    badge: 'ROYAL CONSECRATION',
+    badgeTone: 'gold',
+    price: 8000,
+    mrp: 11001,
+    rating: 5.0,
+    reviews: 192,
+    img: IMG('perfume.jpeg'),
+    tagline: 'Pure Royal Concentrated Spirit-Free Botanical Attar',
+    desc: 'A traditional royal alcohol-free pure ittar crafted via traditional distillation with pure botanicals and energizing compounds to keep your personal aura vibrant throughout the day.',
+    feats: [
+      '100% alcohol-free traditional royal botanical distillation',
+      'Enriched with pure botanicals and energizing resin compounds',
+      'Long-lasting vibrant aura from morning ritual through evening',
+    ],
+  },
+  {
+    id: 'dhoopbatti',
+    name: 'Consecrated Dhoopbatti',
+    cat: 'fragrances',
+    badge: 'DEEP CLEANSING',
+    badgeTone: 'teal',
+    price: 2350,
+    mrp: 5500,
+    rating: 4.9,
+    reviews: 172,
+    img: IMG('dhoop.jpg'),
+    tagline: 'Organic Temple-Grade Energy Purifying Dhoop Sticks (40-Day Set)',
+    desc: 'Devotional dhoopbatti for creating a clean, fragrant, and intentional atmosphere at home during morning or evening prayer and the 40-Day Mahalakshmi Preparation Journey.',
+    feats: [
+      '40-day preparation set of organic temple-grade dhoop sticks',
+      'Creates a clean, fragrant, devotional home atmosphere',
+      'Ideal for morning and evening prayer rituals with ventilation',
+    ],
+  },
+  {
+    id: 'sugandh',
+    name: 'Lakshmi Sugandh Set',
+    cat: 'fragrances',
+    badge: 'PUJA ESSENTIAL',
+    badgeTone: 'teal',
+    price: 1261,
+    mrp: 1549,
+    rating: 5.0,
+    reviews: 196,
+    img: IMG('sugandh.jpg'),
+    tagline: 'Complete Divine Aromatherapy Kit for Daily Sadhana',
+    desc: 'Divine fragrance set inspired by Maa Lakshmi for daily spiritual rituals, puja, meditation, and consistent daily practice.',
+    feats: [
+      'Divine fragrance set for home, puja, and meditation',
+      'Designed as a daily companion for consistent Sadhana',
+      'Packed with care for Pan-India dispatch',
+    ],
+  },
+
+  // ===== RITUAL WATER & TILAK =====
+  {
+    id: 'pani',
+    name: 'Karodon Ka Pani',
+    cat: 'ritual',
+    badge: 'DAILY CLEANSING',
+    badgeTone: 'teal',
+    price: 200,
+    mrp: 300,
+    rating: 5.0,
+    reviews: 420,
+    img: IMG('pani.jpg'),
+    tagline: 'Consecrated Sacred Water Energizer for Home & Workspace',
+    desc: 'Sacred revitalizing water blessed with authentic Vedic mantras in a convenient dispenser—lightly sprinkled in homes, offices, or commercial premises for space and aura cleansing.',
+    feats: [
+      'Blessed with authentic Vedic mantras',
+      'Convenient dispenser for home, office, and commercial spaces',
+      'Daily space and aura cleansing ritual',
+    ],
+  },
+  {
+    id: 'tilak',
+    name: 'Safalta Ka Tilak',
+    cat: 'ritual',
+    badge: 'VICTORY RITUAL',
+    badgeTone: 'teal',
+    price: 200,
+    mrp: 300,
+    rating: 5.0,
+    reviews: 318,
+    img: IMG('tilak.jpg'),
+    tagline: 'Consecrated Sandalwood & Saffron Victory Paste',
+    desc: 'Pure herbal formulation with divine scents applied at the Ajna Chakra (forehead) before important meetings, exams, or business ventures to enhance poise, confidence, and triumph.',
+    feats: [
+      'Pure herbal sandalwood & saffron formulation',
+      'Applied at the Ajna Chakra before meetings, exams & ventures',
+      'Anchors calm confidence and focus',
+    ],
+  },
+
+  // ===== SACRED BOOKS (PHYSICAL EDITIONS ONLY — NO E-BOOKS) =====
+  {
+    id: 'book-karodon',
+    name: 'Karodon Ki Baatein',
+    cat: 'books',
+    badge: 'NATIONAL BESTSELLER',
+    badgeTone: 'gold',
+    price: 1010,
+    mrp: null,
+    rating: 5.0,
+    reviews: 540,
+    img: IMG('book-karodon.jpg'),
+    tagline: '180-Page Hardcover Wealth Mindset & Money Philosophy Book',
+    desc: 'A 180-page gold-foil hardcover wealth-mindset and personal finance book by Anjanaa Reetoria detailing her inspiring journey from a ₹26 bank balance in Mumbai to building lasting abundance. Printed physical book shipped to your home.',
+    feats: [
+      '180-page gold-foil hardcover printed physical book',
+      'By Anjanaa Reetoria (Hindi & English insights)',
+      'Actionable mindset lessons shipped directly to your doorstep',
+    ],
+  },
+  {
+    id: 'book-lakshmi',
+    name: 'Main Lakshmi Hoon',
+    cat: 'books',
+    badge: 'COLLECTOR EDITION',
+    badgeTone: 'gold',
+    price: 1250,
+    mrp: 1400,
+    rating: 5.0,
+    reviews: 286,
+    img: IMG('book-lakshmi.jpg'),
+    tagline: '320-Page Print Book on Maa Lakshmi’s Philosophy & Devotion',
+    desc: 'A 320-page physical print book by Anjanaa Reetoria written for readers seeking to understand Maa Lakshmi and her spiritual philosophy—clarity, grace, cleanliness, and self-worth in daily life.',
+    feats: [
+      '320-page physical print edition (Hindi) by Anjanaa Reetoria',
+      'Deep reflection on devotion, dignity, and prosperity',
+      'Available for Pan-India courier dispatch',
+    ],
+  },
+
+  // ===== VASTU & CRYSTAL =====
+  {
+    id: 'yantra',
+    name: 'Shree Yantra (Metal)',
+    cat: 'vastu',
+    badge: 'VASTU CLASSIC',
+    badgeTone: 'gold',
+    price: 1499,
+    mrp: 2499,
+    rating: 4.9,
+    reviews: 214,
+    img: null,
+    tone: 'dark',
+    tagline: 'Precision Sacred Geometry Plaque for Puja Room & Workspace',
+    desc: 'Revered as the sovereign instrument of sacred geometry, the metal Shree Yantra brings visual harmony and centered focus to your home altar, study desk, or business cash counter.',
+    feats: [
+      'Precision-etched sacred geometric proportions',
+      'Polished gold-tone metal finish',
+      'Ideal for home altars, office desks, and cash counters',
+    ],
+  },
+  {
+    id: 'meru',
+    name: 'Meru Shree Yantra (Brass)',
+    cat: 'vastu',
+    badge: '3D BRASS MERU',
+    badgeTone: 'gold',
+    price: 2199,
+    mrp: 3499,
+    rating: 5.0,
+    reviews: 164,
+    img: null,
+    tone: 'light',
+    tagline: 'Solid Brass 3D Maha Meru Chakra for Home & Office Vastu',
+    desc: 'The three-dimensional Maha Meru Shree Yantra cast in solid brass is a timeless Vastu centerpiece designed to anchor stillness, order, and balanced energy in homes and studios.',
+    feats: [
+      'Solid cast brass 3D Maha Meru geometry',
+      'Heavy heirloom-grade craftsmanship',
+      'Suitable for northeast corners, altars, and workspaces',
+    ],
+  },
+  {
+    id: 'bracelet',
+    name: 'Money Magnet Crystal Bracelet',
+    cat: 'vastu',
+    badge: 'NATURAL CRYSTALS',
+    badgeTone: 'teal',
+    price: 999,
+    mrp: 1799,
+    rating: 4.9,
+    reviews: 279,
+    img: null,
+    tone: 'dark',
+    tagline: '8mm Natural Pyrite, Citrine & Green Aventurine Stretch Bracelet',
+    desc: 'Hand-strung with natural 8mm beads of golden Pyrite, sunny Citrine, and calming Green Aventurine—a classic crystal pairing worn daily for grounded confidence and focused intention.',
+    feats: [
+      'Natural 8mm Pyrite, Citrine, and Green Aventurine beads',
+      'Comfortable unisex stretch fit for everyday wear',
+      'Includes soft cloth pouch for safekeeping',
+    ],
+  },
+  {
+    id: 'tortoise',
+    name: 'Brass Tortoise with Shree Yantra Plate',
+    cat: 'vastu',
+    badge: 'STABILITY ANCHOR',
+    badgeTone: 'teal',
+    price: 1299,
+    mrp: 2199,
+    rating: 4.9,
+    reviews: 142,
+    img: null,
+    tone: 'light',
+    tagline: 'Handcrafted Brass Kachua Resting on Engraved Yantra Plate',
+    desc: 'In Vastu tradition, the tortoise symbolizes steadiness, patience, and enduring foundation. Paired with a finely engraved brass Shree Yantra plate, this piece elevates any entryway or study table.',
+    feats: [
+      'Handcrafted solid brass tortoise & matching plate',
+      'Symbol of steady, grounded growth and patience',
+      'Thoughtful housewarming or business-opening gift',
+    ],
+  },
+  {
+    id: 'tortoise2',
+    name: 'Ashtalakshmi Vastu Brass Turtle',
+    cat: 'vastu',
+    badge: 'HERITAGE PIECE',
+    badgeTone: 'gold',
+    price: 1899,
+    mrp: 2999,
+    rating: 5.0,
+    reviews: 98,
+    img: null,
+    tone: 'dark',
+    tagline: 'Intricately Carved Brass Turtle with Sacred Shri Yantra Shell',
+    desc: 'An heirloom-quality brass Vastu turtle featuring sacred Ashtalakshmi motifs and an intricate Shri Yantra engraving—crafted for festive gifting, office desks, and home sanctuaries.',
+    feats: [
+      'Detailed Ashtalakshmi & Shri Yantra relief carving',
+      'Antique-finished solid brass construction',
+      'Ideal for Diwali, housewarming, and milestone gifting',
+    ],
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote: '“Karodon Ka Wallet and the morning cup ritual shifted my panic around money into a calmer daily practice.”',
+    author: 'POOJA SHARMA · MUMBAI',
+  },
+  {
+    quote: '“Anjanaa ji’s words in Karodon Ki Baatein met me exactly where I was. The quality feels genuinely considered.”',
+    author: 'RAJIV SINGHANIA · INDORE',
+  },
+  {
+    quote: '“The fragrance and dhoop bring an unmistakable temple peace into our home every single evening.”',
+    author: 'MEENAKSHI SUNDARAM · BENGALURU',
+  },
+];
+
+/* ---------- Storage & Helpers ---------- */
+const store = {
+  get cart() {
+    try { return JSON.parse(localStorage.getItem('kkd_cart')) || {}; } catch { return {}; }
+  },
+  set cart(v) {
+    localStorage.setItem('kkd_cart', JSON.stringify(v));
+  },
+};
+
+const byId = id => PRODUCTS.find(p => p.id === id);
+const inr = n => '₹' + Number(n).toLocaleString('en-IN');
+
+function toast(msg, withCart = false) {
+  const t = document.getElementById('toast');
+  t.innerHTML = msg + (withCart ? ' <a onclick="openCart()">View Cart &rarr;</a>' : '');
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- Cart Logic ---------- */
+function addToCart(id, qty = 1) {
+  const c = store.cart;
+  c[id] = (c[id] || 0) + qty;
+  store.cart = c;
+  updateCartUI();
+  toast('Added to your ritual shelf', true);
+}
+
+function chQty(id, delta) {
+  const c = store.cart;
+  c[id] = (c[id] || 0) + delta;
+  if (c[id] <= 0) delete c[id];
+  store.cart = c;
+  updateCartUI();
+  renderCart();
+}
+
+function rmItem(id) {
+  const c = store.cart;
+  delete c[id];
+  store.cart = c;
+  updateCartUI();
+  renderCart();
+}
+
+function clearCart() {
+  store.cart = {};
+  updateCartUI();
+  renderCart();
+}
+
+function cartCount() {
+  return Object.values(store.cart).reduce((a, b) => a + b, 0);
+}
+
+function cartTotal() {
+  return Object.entries(store.cart).reduce((sum, [id, q]) => {
+    const p = byId(id);
+    return p ? sum + p.price * q : sum;
+  }, 0);
+}
+
+function updateCartUI() {
+  const cnt = cartCount();
+  document.getElementById('cartCount').textContent = cnt;
+  const dc = document.getElementById('drawerCount');
+  if (dc) dc.textContent = cnt;
+}
+
+function renderCart() {
+  const c = store.cart;
+  const box = document.getElementById('cartItems');
+  const ids = Object.keys(c).filter(id => byId(id));
+  const total = cartTotal();
+
+  if (!ids.length) {
+    box.innerHTML = `
+      <div class="empty">
+        <p style="font-family:var(--serif);font-size:1.35rem;color:var(--ink);margin-bottom:6px">Your cart is empty</p>
+        <p style="font-size:0.86rem">Explore our collection to select a daily prosperity anchor.</p>
+        <button class="btn btn-teal" style="margin-top:18px" onclick="closeCart();location.hash='#/products'">Browse Collection</button>
+      </div>`;
+  } else {
+    box.innerHTML = ids.map(id => {
+      const p = byId(id);
+      const thumb = p.img
+        ? `<img src="${p.img}" alt="${p.name}">`
+        : `<div class="citem-thumb">${p.name.charAt(0)}</div>`;
+      return `
+        <div class="citem">
+          ${thumb}
+          <div>
+            <div class="n">${p.name}</div>
+            <div class="p">${inr(p.price)}</div>
+            <div class="citem-actions">
+              <div class="qty">
+                <button onclick="chQty('${id}',-1)" aria-label="Decrease quantity">&minus;</button>
+                <span>${c[id]}</span>
+                <button onclick="chQty('${id}',1)" aria-label="Increase quantity">+</button>
+              </div>
+              <button class="rm" onclick="rmItem('${id}')" title="Remove item">Remove</button>
+            </div>
+          </div>
+          <div style="font-weight:700;font-size:0.9rem">${inr(p.price * c[id])}</div>
+        </div>`;
+    }).join('');
+  }
+
+  document.getElementById('cartTotal').textContent = inr(total);
+  document.getElementById('clearCartBtn').style.display = ids.length ? 'block' : 'none';
+}
+
+function openCart() {
+  renderCart();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeCart() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function checkout() {
+  if (!cartCount()) {
+    toast('Please add at least one item to your cart');
+    return;
+  }
+  closeCart();
+  document.getElementById('orderBox').innerHTML = `
+    <button class="modal-close" onclick="closeOrderModal()" aria-label="Close">✕</button>
+    <h3>Leave your details</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:20px">No online payment here. We will confirm availability and delivery with you directly.</p>
+    <div class="field"><label>Full name</label><input id="ckName" placeholder="Your full name"></div>
+    <div class="field"><label>Email address</label><input id="ckEmail" type="email" placeholder="you@example.com"></div>
+    <div class="field"><label>Phone number</label><input id="ckPhone" placeholder="+91 98765 43210"></div>
+    <div class="field"><label>Delivery address</label><textarea id="ckAddr" rows="3" placeholder="House/flat, street, city, PIN code"></textarea></div>
+    <div class="totrow" style="margin:16px 0 18px;padding-top:12px;border-top:1px solid var(--line)">
+      <span>Order Subtotal</span>
+      <span>${inr(cartTotal())}</span>
+    </div>
+    <button class="btn btn-teal btn-full" onclick="placeOrder()">Place order intention &rarr;</button>`;
+  document.getElementById('orderModal').classList.add('open');
+}
+
+function closeOrderModal() {
+  document.getElementById('orderModal').classList.remove('open');
+}
+
+function placeOrder() {
+  const name = document.getElementById('ckName').value.trim();
+  const email = document.getElementById('ckEmail').value.trim();
+  const phone = document.getElementById('ckPhone').value.trim();
+  const addr = document.getElementById('ckAddr').value.trim();
+  if (!name || !phone || !addr) {
+    toast('Please enter your name, phone number, and delivery address');
+    return;
+  }
+  const oid = 'KKD-' + Date.now().toString().slice(-7);
+  const items = Object.entries(store.cart)
+    .filter(([id]) => byId(id))
+    .map(([id, q]) => `${byId(id).name} × ${q}`)
+    .join(', ');
+  const total = inr(cartTotal());
+  store.cart = {};
+  updateCartUI();
+  document.getElementById('orderBox').innerHTML = `
+    <button class="modal-close" onclick="closeOrderModal()" aria-label="Close">✕</button>
+    <div class="ok-ic">✓</div>
+    <h3 style="text-align:center">Thank you, ${name}</h3>
+    <p style="text-align:center;color:var(--muted);font-size:0.9rem;margin-bottom:18px">Your order request has been recorded.</p>
+    <div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:0.86rem;display:grid;gap:8px">
+      <div><strong>Order Reference:</strong> ${oid}</div>
+      <div><strong>Items:</strong> ${items}</div>
+      <div><strong>Total:</strong> ${total}</div>
+      <div><strong>Contact:</strong> ${phone}${email ? ' · ' + email : ''}</div>
+      <div><strong>Delivery Address:</strong> ${addr}</div>
+      <div style="color:var(--muted);margin-top:4px">Our concierge desk will reach out within 24 hours to confirm dispatch.</div>
+    </div>
+    <button class="btn btn-gold btn-full" style="margin-top:18px" onclick="closeOrderModal();location.hash='#/products'">Continue Shopping</button>`;
+}
+
+function renderVisual(p) {
+  if (p.img) {
+    return `<img src="${p.img}" alt="${p.name}" loading="lazy">`;
+  }
+  const lightClass = p.tone === 'light' ? ' light' : '';
+  return `
+    <div class="ph-typo${lightClass}">
+      <span class="pt-kicker">${CATS[p.cat] || 'CURATED PIECE'}</span>
+      <div class="pt-name">${p.name}</div>
+    </div>`;
+}
+
+/* ---------- Card Template (Matching Emergent Video) ---------- */
+function cardHTML(p) {
+  return `
+    <article class="card">
+      <div class="ph" onclick="location.hash='#/product/${p.id}'">
+        <span class="badge ${p.badgeTone === 'gold' ? 'gold' : ''}">${p.badge}</span>
+        ${renderVisual(p)}
+      </div>
+      <div class="body">
+        <div class="rating-line">
+          <span class="star">★</span>
+          <strong>${p.rating.toFixed(1)}</strong>
+          <span>· ${p.reviews} reviews</span>
+        </div>
+        <h3 onclick="location.hash='#/product/${p.id}'">${p.name}</h3>
+        <p class="tagline">${p.tagline}</p>
+        <div class="card-foot">
+          <div class="price-wrap">
+            <span class="price">${inr(p.price)}</span>
+            ${p.mrp ? `<span class="mrp">${inr(p.mrp)}</span>` : ''}
+          </div>
+          <button class="add-pill" onclick="addToCart('${p.id}')">+ Add</button>
+        </div>
+      </div>
+    </article>`;
+}
+
+/* ---------- Router ---------- */
+const app = document.getElementById('app');
+let shopFilter = 'all';
+let shopQuery = '';
+let shopSort = 'featured';
+
+function setShopCat(cat) {
+  shopFilter = cat;
+}
+
+function go() {
+  const hash = location.hash || '#/home';
+  const parts = hash.split('/');
+  const page = parts[1] || 'home';
+  const arg = parts[2];
+
+  window.scrollTo(0, 0);
+  document.querySelectorAll('nav.links a').forEach(a => {
+    const target = a.dataset.page;
+    const isActive = target === page || (page === 'product' && target === 'products');
+    a.classList.toggle('active', isActive);
+  });
+  document.getElementById('navLinks').classList.remove('open');
+
+  if (page === 'product' && arg) renderProduct(arg);
+  else if (page === 'products') renderShop();
+  else if (page === 'about') renderAbout();
+  else if (page === 'contact') renderContact();
+  else renderHome();
+}
+
+/* ---------- HOME (Focused on Anjanaa Reetoria: Who She Is & What She Does) ---------- */
+function renderHome() {
+  const workPillars = [
+    {
+      icon: '📖',
+      title: 'Author & Wealth Mindset Writer',
+      desc: 'Authored her landmark bilingual book “40 se 40 Crore: Lockdown ke woh 40 din” (“40 to 40 Million”), “Karodon Ki Baatein” (180-page hardcover), and “Main Lakshmi Hoon” (320-page print edition).',
+    },
+    {
+      icon: '🧭',
+      title: 'Life Coach & Abundance Mentor',
+      desc: 'Over a decade of coaching individuals and professionals on breaking subconscious money loops, speech calibration, daily discipline, and aligning practical action with inner clarity.',
+    },
+    {
+      icon: '▶',
+      title: 'YouTube Educator & 365 Days Satsang',
+      desc: 'Guides a growing community of 113,000+ subscribers (2,480+ videos & 11.7M+ views) on @AnjanaReetoria through daily “365 Days Sankalpit Satsang”, SRK Meditation, and mindset talks.',
+    },
+    {
+      icon: '🎙',
+      title: 'Live Webinars, Retreats & Manthans',
+      desc: 'Hosts transformative workshops and residential retreats including “Satyug Ki Baatein”, “Kuber Kalash Sthapana”, and community meet-and-greets across Mumbai, Delhi, Bengaluru, and Indore.',
+    },
+    {
+      icon: '🪔',
+      title: 'Sanatan Wisdom & Vastu Guidance',
+      desc: 'Blends Sanatan philosophy, cosmic transit awareness, and grounded Vastu principles into everyday habits—focusing on reverence for food, mindful speech, and clean spaces.',
+    },
+    {
+      icon: '💛',
+      title: 'Happiness Centre & Community Care',
+      desc: 'Founded Anjana’s Happiness Centre in Indore for senior citizens while supporting students and families through compassionate community initiatives.',
+    },
+  ];
+
+  app.innerHTML = `
+    <section class="hero">
+      <div class="wrap hero-in">
+        <div>
+          <span class="eyebrow">AUTHOR · LIFE COACH · SPIRITUAL &amp; ABUNDANCE MENTOR</span>
+          <h1>Meet Anjanaa Reetoria — <em>guiding clarity,</em> mindset, and conscious abundance.</h1>
+          <p class="lead">
+            From nearly two decades in Indian television and creative leadership to mentoring over 113,000+ seekers worldwide, Anjanaa Reetoria helps people transform limiting beliefs through inner alignment, Sanatan wisdom, and disciplined daily practice.
+          </p>
+          <div class="hero-cta">
+            <a class="btn btn-gold" href="#/products">Explore Shop (${PRODUCTS.length} Products) &rarr;</a>
+            <a class="btn btn-ghost" href="https://www.youtube.com/@AnjanaReetoria" target="_blank" rel="noopener noreferrer">YouTube @AnjanaReetoria &nearr;</a>
+            <a class="btn btn-ghost" href="#/about">Read Full Story</a>
+          </div>
+        </div>
+        <div class="hero-card">
+          <img src="${IMG('anjana-portrait.jpg')}" alt="Anjanaa Reetoria — Author, Life Coach &amp; Spiritual Mentor">
+          <div class="hero-caption">
+            <span><strong>Anjanaa Reetoria</strong> · Founder, Karoron ki Dukaan</span>
+            <span>Author · Mentor</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="trust-band">
+      <div class="wrap">
+        <div class="trust">
+          <div class="t"><b>10+ Years</b><span>Life coaching &amp; mindset mentorship</span></div>
+          <div class="t"><b>113K+ Subscribers</b><span>2,480+ videos &amp; 11.7M+ YouTube views</span></div>
+          <div class="t"><b>~20 Years</b><span>Television &amp; creative direction career</span></div>
+          <div class="t"><b>3 Print Books</b><span>40 se 40 Crore, Karodon Ki Baatein &amp; Main Lakshmi Hoon</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap about-grid">
+        <img src="${IMG('anjana-stage.jpg')}" alt="Anjanaa Reetoria speaking on stage" style="object-position:top center">
+        <div>
+          <span class="eyebrow">WHO IS ANJANAA REETORIA</span>
+          <h2>“Destiny is not written on your hand. It is written from your hand.”</h2>
+          <p>
+            Born in <strong>Gwalior</strong> and shaped professionally in <strong>Mumbai</strong>, Anjanaa Reetoria spent nearly twenty years in the Indian television and media industry as a Creative Director (including major television projects such as <em>Naagin</em>) and served as a Creative Consultant with <strong>MX Player</strong> (Times Group).
+          </p>
+          <p>
+            Behind the scenes, she navigated intense personal trials—raising her young daughter as a single parent in Mumbai and rebuilding from bank balances as low as ₹26 to ₹70. Within three focused years of transforming her thinking, speech, and daily discipline, she turned a decade of struggle into purpose-driven abundance.
+          </p>
+          <p>
+            Today, connected closely with <strong>Indore, Madhya Pradesh</strong>, she teaches that real prosperity begins within—through accountability, clean habits, and purposeful action rather than shortcuts or fatalism.
+          </p>
+          <div class="bio-tags">
+            <span class="bio-tag">Gwalior &rarr; Mumbai &rarr; Indore</span>
+            <span class="bio-tag">Former TV Creative Director</span>
+            <span class="bio-tag">365 Days Satsang Host</span>
+            <span class="bio-tag">Anjana’s Happiness Centre</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-soft">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="eyebrow">WHAT SHE DOES</span>
+            <h2>Teachings, books, coaching, and community work.</h2>
+            <p>Every initiative led by Anjanaa Reetoria connects mindset clarity with practical everyday living.</p>
+          </div>
+          <a class="sec-link" href="#/about">Explore her full philosophy &rarr;</a>
+        </div>
+        <div class="work-grid">
+          ${workPillars.map(w => `
+            <article class="work-card">
+              <div class="work-icon">${w.icon}</div>
+              <h3>${w.title}</h3>
+              <p>${w.desc}</p>
+            </article>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="spotlight">
+          <div class="spotlight-media">
+            <img src="${IMG('wallet.jpg')}" alt="Karodon ki Dukaan Curated Collection">
+          </div>
+          <div class="spotlight-panel">
+            <span class="eyebrow">KARORON KI DUKAAN · THE STORE</span>
+            <h2>Explore all ${PRODUCTS.length} curated prosperity essentials &amp; books.</h2>
+            <p>
+              Alongside her coaching and YouTube sessions, Anjanaa Reetoria curated the Karoron ki Dukaan store—featuring the flagship Karodon Ka Wallet, Karodon Ka Dollar, sacred fragrances, ritual water &amp; tilak, Vastu instruments, and printed books.
+            </p>
+            <div class="check-grid">
+              <div>Consecrated Wallets &amp; Tokens</div>
+              <div>Pure Botanical Fragrances</div>
+              <div>Physical Printed Books</div>
+              <div>Vastu &amp; Crystal Pieces</div>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap">
+              <a class="btn btn-gold" href="#/products">Open Full Shop &rarr;</a>
+              <a class="btn btn-ghost" href="#/contact">Contact Concierge</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-soft">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="eyebrow">ACCOMPLISHMENT SAGAS</span>
+            <h2>Success Stories &amp; Clients’ Positive Feedback.</h2>
+            <p>Real client screenshots and messages from our community. Click any review card to open and zoom in clearly.</p>
+          </div>
+          <div class="rv-toolbar">
+            <button class="btn btn-outline" id="rvToggleAll" onclick="toggleReviewGrid()">View All ${REVIEWS.length}</button>
+          </div>
+        </div>
+        <div class="rv-wrap">
+          <div class="rv-track" id="rvTrack"></div>
+          <div class="rv-carousel-foot" id="rvCarouselFoot">
+            <button class="rv-arrow" onclick="shiftReviewPage(-1)" aria-label="Previous reviews">&lsaquo;</button>
+            <div class="rv-dots" id="rvDots"></div>
+            <button class="rv-arrow" onclick="shiftReviewPage(1)" aria-label="Next reviews">&rsaquo;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="eyebrow">WORD FROM SEEKERS</span>
+            <h2>Small rituals. Big shifts in perspective.</h2>
+          </div>
+          <a class="sec-link" href="#/products">Browse all products &rarr;</a>
+        </div>
+        <div class="testi-grid">
+          ${TESTIMONIALS.map(t => `
+            <div class="testi-card">
+              <div>
+                <div class="testi-stars">★★★★★</div>
+                <p class="testi-quote" style="margin-top:14px">${t.quote}</p>
+              </div>
+              <div class="testi-author">${t.author}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+
+  renderReviewGallery();
+}
+
+/* ---------- SHOP ---------- */
+function renderShop() {
+  app.innerHTML = `
+    <section class="shop-header">
+      <div class="wrap">
+        <span class="eyebrow">THE FULL COLLECTION</span>
+        <h1>Choose your anchor.</h1>
+        <p>Prosperity essentials, sacred fragrances, physical books, and gentle reminders for your everyday practice.</p>
+
+        <div class="shop-toolbar">
+          <div class="search-box">
+            <input id="shopSearch" type="search" placeholder="Search the collection...">
+          </div>
+          <div class="sort-wrap">
+            <span>Sort</span>
+            <select id="shopSort">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="rating">Top Rated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pills" id="shopPills">
+          <button class="pill ${shopFilter === 'all' ? 'active' : ''}" data-cat="all">All</button>
+          ${Object.entries(CATS).map(([key, label]) => `
+            <button class="pill ${shopFilter === key ? 'active' : ''}" data-cat="${key}">${label}</button>
+          `).join('')}
+        </div>
+
+        <div class="count-label" id="shopCount">${PRODUCTS.length} PIECES</div>
+        <div class="grid" id="shopGrid"></div>
+      </div>
+    </section>
+  `;
+
+  const searchEl = document.getElementById('shopSearch');
+  const sortEl = document.getElementById('shopSort');
+  searchEl.value = shopQuery;
+  sortEl.value = shopSort;
+
+  const draw = () => {
+    let list = PRODUCTS.filter(p => {
+      const catMatch = shopFilter === 'all' || p.cat === shopFilter;
+      const q = shopQuery.trim().toLowerCase();
+      const textMatch = !q || (p.name + ' ' + p.tagline + ' ' + p.desc).toLowerCase().includes(q);
+      return catMatch && textMatch;
+    });
+
+    if (shopSort === 'price-asc') list = [...list].sort((a, b) => a.price - b.price);
+    else if (shopSort === 'price-desc') list = [...list].sort((a, b) => b.price - a.price);
+    else if (shopSort === 'rating') list = [...list].sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+
+    document.getElementById('shopCount').textContent = `${list.length} ${list.length === 1 ? 'PIECE' : 'PIECES'}`;
+    document.getElementById('shopGrid').innerHTML = list.length
+      ? list.map(cardHTML).join('')
+      : '<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:48px 0">No matching pieces found. Try another search or category.</p>';
+  };
+
+  searchEl.oninput = e => { shopQuery = e.target.value; draw(); };
+  sortEl.onchange = e => { shopSort = e.target.value; draw(); };
+  document.querySelectorAll('#shopPills .pill').forEach(btn => {
+    btn.onclick = () => {
+      shopFilter = btn.dataset.cat;
+      document.querySelectorAll('#shopPills .pill').forEach(x => x.classList.toggle('active', x === btn));
+      draw();
+    };
+  });
+
+  draw();
+}
+
+/* ---------- PRODUCT DETAIL ---------- */
+function renderProduct(id) {
+  const p = byId(id);
+  if (!p) { renderShop(); return; }
+  const off = p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0;
+  const related = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+
+  app.innerHTML = `
+    <section class="block" style="padding-top:34px">
+      <div class="wrap">
+        <div class="crumb"><a href="#/home">Home</a> / <a href="#/products">Shop</a> / ${p.name}</div>
+        <div class="detail">
+          <div class="big">${renderVisual(p)}</div>
+          <div>
+            <span class="eyebrow">${CATS[p.cat] || ''}</span>
+            <h1>${p.name}</h1>
+            <div class="rating-line" style="margin-bottom:14px">
+              <span class="star">★★★★★</span>
+              <strong>${p.rating.toFixed(1)}</strong>
+              <span>· ${p.reviews} verified reviews</span>
+            </div>
+            <div class="price-wrap" style="margin-bottom:10px">
+              <span class="price" style="font-size:1.75rem">${inr(p.price)}</span>
+              ${p.mrp ? `<span class="mrp" style="font-size:1rem">${inr(p.mrp)}</span><span style="color:var(--emerald);font-weight:700;font-size:0.88rem">${off}% OFF</span>` : ''}
+            </div>
+            <p style="color:var(--emerald);font-weight:600;font-size:0.86rem">✓ In Stock · Pan-India Dispatch</p>
+            <p class="desc">${p.desc}</p>
+            ${p.feats ? `<ul class="feat">${p.feats.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
+            <div class="buy-row">
+              <div class="qty">
+                <button id="qMinus" aria-label="Decrease">&minus;</button>
+                <span id="qVal">1</span>
+                <button id="qPlus" aria-label="Increase">+</button>
+              </div>
+              <button class="btn btn-teal" style="flex:1;min-width:180px" id="pAdd">Add to Cart</button>
+              <button class="btn btn-gold" style="flex:1;min-width:160px" id="pBuy">Buy Now &rarr;</button>
+            </div>
+          </div>
+        </div>
+
+        ${related.length ? `
+          <div style="margin-top:68px">
+            <div class="sec-top">
+              <div>
+                <span class="eyebrow">SIMILAR PIECES</span>
+                <h2>Complete your ritual shelf.</h2>
+              </div>
+            </div>
+            <div class="grid">${related.map(cardHTML).join('')}</div>
+          </div>` : ''}
+      </div>
+    </section>
+  `;
+
+  let q = 1;
+  document.getElementById('qPlus').onclick = () => { q++; document.getElementById('qVal').textContent = q; };
+  document.getElementById('qMinus').onclick = () => { if (q > 1) q--; document.getElementById('qVal').textContent = q; };
+  document.getElementById('pAdd').onclick = () => addToCart(p.id, q);
+  document.getElementById('pBuy').onclick = () => { addToCart(p.id, q); openCart(); };
+}
+
+/* ---------- OUR STORY (ABOUT) ---------- */
+function renderAbout() {
+  app.innerHTML = `
+    <section class="story-hero">
+      <div class="wrap">
+        <span class="eyebrow">THE STORY BEHIND THE SANKALP</span>
+        <h1>
+          Destiny is not written <em>on</em> your hand.
+          <span class="gold-line">It is written from your hand.</span>
+        </h1>
+        <p>
+          Karoron ki Dukaan is an English-language curation of sacred prosperity essentials, fragrances, and printed literature prepared with care and daily intention.
+        </p>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap note-desk">
+        <div class="note-quote-panel">
+          <span class="eyebrow">A NOTE FROM THE CURATION DESK</span>
+          <blockquote>“Objects can become reminders.”</blockquote>
+          <p style="color:var(--muted);font-size:0.86rem;margin-top:14px">
+            Thoughtfully crafted essentials for conscious daily practice — no empty promises, only steady intention.
+          </p>
+        </div>
+        <div>
+          <span class="eyebrow">THE STORY</span>
+          <h2 style="font-size:clamp(1.8rem,3vw,2.35rem);margin-bottom:14px">Grounded practice for everyday living.</h2>
+          <p style="color:#3E524D;margin-bottom:14px">
+            A wallet can remind you to meet money with dignity. A cup can give a morning a grounded beginning. A printed book can interrupt an inherited belief. These are not promises of instant outcomes — they are thoughtfully crafted objects for conscious practice.
+          </p>
+          <p style="color:#3E524D">
+            Our collection is inspired by the journey of Anjanaa Reetoria: a media professional turned author, Sanatan mentor, and wealth-mindset coach. Her work brings together practical financial clarity, disciplined habits, respectful speech, and devotional practice.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-soft">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="eyebrow">THE CHRONICLE</span>
+            <h2>A practice built in real life</h2>
+          </div>
+        </div>
+        <div class="chronicle-grid">
+          <div class="chron-card">
+            <span class="eyebrow">THE BEGINNING</span>
+            <h3>A life that asked better questions</h3>
+            <p>Long before writing books or curating ritual pieces, Anjanaa Reetoria worked across media and storytelling—observing how deeply mindset shapes every choice.</p>
+          </div>
+          <div class="chron-card">
+            <span class="eyebrow">THE TURNING POINT</span>
+            <h3>The moment of reckoning</h3>
+            <p>Arriving in Mumbai with just ₹26 in her account, she rebuilt step by step through discipline, clarity, and refusing to accept scarcity as permanent.</p>
+          </div>
+          <div class="chron-card">
+            <span class="eyebrow">THE AWAKENING</span>
+            <h3>From scarcity to conscious action</h3>
+            <p>Years of disciplined speech, daily habits, gratitude, and practical action became an operational blueprint for living with dignity and abundance.</p>
+          </div>
+          <div class="chron-card">
+            <span class="eyebrow">TODAY</span>
+            <h3>A wider circle of practice</h3>
+            <p>Karoron ki Dukaan brings that philosophy into tangible daily objects, fragrances, Vastu pieces, and physical books designed for mindful homes.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-top">
+          <div>
+            <span class="eyebrow">THE PHILOSOPHY</span>
+            <h2>Four ideas we return to</h2>
+          </div>
+        </div>
+        <div class="phil-grid">
+          <div class="phil-card">
+            <div class="phil-num">01</div>
+            <h3>Speech calibration</h3>
+            <p>A small, repeatable way to bring awareness into the words we speak around work, money, and gratitude.</p>
+          </div>
+          <div class="phil-card">
+            <div class="phil-num">02</div>
+            <h3>Daily discipline</h3>
+            <p>Consistent morning and evening rituals that replace anxious rushing with steady, deliberate focus.</p>
+          </div>
+          <div class="phil-card">
+            <div class="phil-num">03</div>
+            <h3>Space &amp; reverence</h3>
+            <p>Clean desks, calm altars, and welcoming fragrance that honor the environments where we live and build.</p>
+          </div>
+          <div class="phil-card">
+            <div class="phil-num">04</div>
+            <h3>Zero shortcuts</h3>
+            <p>Real prosperity grows from character, craftsmanship, and steady effort—never empty guarantees.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" style="padding-top:0">
+      <div class="wrap">
+        <div class="promise-box">
+          <div>
+            <span class="eyebrow">BEFORE IT REACHES YOU</span>
+            <h2 style="font-size:clamp(1.75rem,3vw,2.3rem);margin-bottom:12px">Prepared with care, not a guarantee.</h2>
+            <p style="color:var(--muted);margin-bottom:22px">
+              Every object in our catalog is selected for quality, sacred aesthetic balance, and daily utility—sent with clear instructions so it integrates naturally into your routine.
+            </p>
+            <a class="btn btn-teal" href="#/products">Explore the collection &rarr;</a>
+          </div>
+          <div class="promise-list">
+            <div class="promise-item">Thoughtful sourcing &amp; quality inspection</div>
+            <div class="promise-item">A clear daily ritual prompt</div>
+            <div class="promise-item">Practical care instructions</div>
+            <div class="promise-item">A concierge desk when you need guidance</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* ---------- CONTACT ---------- */
+function renderContact() {
+  const faqs = [
+    ['How does delivery work?', 'Orders are dispatched across India within 24–48 hours of confirmation. Applicable shipping details are shared directly by our concierge desk.'],
+    ['How are pieces prepared before dispatch?', 'Each item is inspected, packed cleanly with care instructions, and prepared with devotional intention before leaving our desk.'],
+    ['Do you offer bulk or corporate gifting orders?', 'Yes. Festive hampers, Karodon Ka Wallet sets, and hardcover books can be arranged for family milestones or team gifting—write to us with quantities.'],
+    ['Is this a promise of guaranteed wealth?', 'No. We never make financial guarantees. These pieces are crafted as meaningful physical anchors for mindset, discipline, and mindful living.'],
+  ];
+
+  app.innerHTML = `
+    <section class="block" style="padding-top:52px">
+      <div class="wrap">
+        <div style="margin-bottom:36px">
+          <span class="eyebrow">CONCIERGE DESK</span>
+          <h1 style="font-size:clamp(2.2rem,4.2vw,3.35rem);margin-bottom:10px">Let’s make space for your question.</h1>
+          <p style="color:var(--muted);max-width:540px">For product guidance, gifting, dispatch questions, or a quick hello — write to us.</p>
+        </div>
+
+        <div class="contact-grid">
+          <div>
+            <span class="eyebrow" style="color:var(--muted)">REACH US DIRECTLY</span>
+            <div class="info-card">
+              <div class="ic">💬</div>
+              <div><strong>WhatsApp guidance desk</strong><br><small>+91 97553 65523</small></div>
+            </div>
+            <div class="info-card">
+              <div class="ic">✉️</div>
+              <div><strong>Email the desk</strong><br><small>support@karoronkidukaan.com</small></div>
+            </div>
+            <div class="info-card">
+              <div class="ic">📞</div>
+              <div><strong>Support line</strong><br><small>+91 97553 65523 · Mon–Sat, 10 AM – 7 PM IST</small></div>
+            </div>
+
+            <div class="faq-list">
+              <span class="eyebrow" style="color:var(--muted);margin-top:8px">FREQUENTLY ASKED</span>
+              ${faqs.map(([q, a], idx) => `
+                <div class="faq-item ${idx === 0 ? 'open' : ''}">
+                  <button class="faq-q" onclick="this.parentElement.classList.toggle('open')">
+                    <span>${q}</span>
+                    <span>+</span>
+                  </button>
+                  <div class="faq-a">${a}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="form-card" id="contactFormCard">
+            <h3>Write to us</h3>
+            <div class="form-2col">
+              <div class="field"><label>Your name</label><input id="ctName" placeholder="Full name"></div>
+              <div class="field"><label>Email address</label><input id="ctEmail" type="email" placeholder="you@example.com"></div>
+            </div>
+            <div class="form-2col">
+              <div class="field"><label>Phone number</label><input id="ctPhone" placeholder="+91"></div>
+              <div class="field">
+                <label>What can we help with?</label>
+                <select id="ctTopic">
+                  <option>Product guidance</option>
+                  <option>Order &amp; dispatch status</option>
+                  <option>Bulk or festive gifting</option>
+                  <option>General inquiry</option>
+                </select>
+              </div>
+            </div>
+            <div class="field"><label>Your message</label><textarea id="ctMsg" rows="5" placeholder="Tell us what you are looking for..."></textarea></div>
+            <button class="btn btn-teal" style="min-width:180px" onclick="sendContactMsg()">Send message</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+function sendContactMsg() {
+  const n = document.getElementById('ctName').value.trim();
+  const m = document.getElementById('ctMsg').value.trim();
+  if (!n || !m) {
+    toast('Please enter your name and message');
+    return;
+  }
+  document.getElementById('contactFormCard').innerHTML = `
+    <div class="ok-ic">✓</div>
+    <h3 style="text-align:center">Thank you, ${n}</h3>
+    <p style="text-align:center;color:var(--muted);margin-top:8px">Your message has been received by our concierge desk. We will reply within 24 hours.</p>
+    <button class="btn btn-outline btn-full" style="margin-top:20px" onclick="renderContact()">Send another message</button>`;
+  toast('Message sent successfully');
+}
+
+function joinCircle(e) {
+  e.preventDefault();
+  const input = document.getElementById('circleEmail');
+  if (!input.value.trim()) return;
+  input.value = '';
+  toast('Welcome to the Karoron ki Dukaan circle');
+}
+
+/* ---------- Client Reviews Gallery & Zoomable Lightbox ---------- */
+const REVIEWS = Array.from({ length: 18 }, (_, i) => ({
+  id: i + 1,
+  src: `assets/reviews/review-${i + 1}.png`,
+  alt: `Client Review ${i + 1}`,
+}));
+
+let rvPage = 0;
+let rvShowAll = false;
+let rvActiveIdx = 0;
+let rvZoom = 1;
+
+function rvPerPage() {
+  if (window.innerWidth <= 560) return 1;
+  if (window.innerWidth <= 860) return 2;
+  return 3;
+}
+
+function renderReviewGallery() {
+  const track = document.getElementById('rvTrack');
+  const foot = document.getElementById('rvCarouselFoot');
+  const dotsEl = document.getElementById('rvDots');
+  const toggleBtn = document.getElementById('rvToggleAll');
+  if (!track) return;
+
+  const perPage = rvPerPage();
+  const pageCount = Math.ceil(REVIEWS.length / perPage);
+  if (rvPage >= pageCount) rvPage = 0;
+
+  const visible = rvShowAll
+    ? REVIEWS
+    : REVIEWS.slice(rvPage * perPage, rvPage * perPage + perPage);
+
+  track.classList.toggle('rv-all', rvShowAll);
+  track.innerHTML = visible.map(r => `
+    <div class="rv-card" onclick="openReviewModal(${r.id - 1})" role="button" tabindex="0" aria-label="Open ${r.alt} to zoom" onkeydown="if(event.key==='Enter'||event.key===' ')openReviewModal(${r.id - 1})">
+      <img src="${r.src}" alt="${r.alt}" loading="lazy">
+      <span class="rv-zoom-pill">🔍 Click to zoom</span>
+    </div>
+  `).join('');
+
+  if (toggleBtn) {
+    toggleBtn.textContent = rvShowAll ? 'Show Carousel' : `View All ${REVIEWS.length}`;
+  }
+
+  if (foot) {
+    foot.style.display = rvShowAll ? 'none' : 'flex';
+  }
+
+  if (dotsEl && !rvShowAll) {
+    dotsEl.innerHTML = Array.from({ length: pageCount }, (_, idx) => `
+      <button class="rv-dot ${idx === rvPage ? 'active' : ''}" onclick="goReviewPage(${idx})" aria-label="Go to review slide ${idx + 1}"></button>
+    `).join('');
+  }
+}
+
+function shiftReviewPage(delta) {
+  const pageCount = Math.ceil(REVIEWS.length / rvPerPage());
+  rvPage = (rvPage + delta + pageCount) % pageCount;
+  renderReviewGallery();
+}
+
+function goReviewPage(idx) {
+  rvPage = idx;
+  renderReviewGallery();
+}
+
+function toggleReviewGrid() {
+  rvShowAll = !rvShowAll;
+  renderReviewGallery();
+}
+
+function applyReviewZoom() {
+  const stage = document.getElementById('rvStage');
+  const img = document.getElementById('rvImg');
+  const valEl = document.getElementById('rvZoomVal');
+  if (!stage || !img || !valEl) return;
+
+  valEl.textContent = `${Math.round(rvZoom * 100)}%`;
+  if (rvZoom > 1) {
+    stage.classList.add('zoomed');
+    const baseW = Math.min(820, window.innerWidth * 0.85);
+    img.style.width = `${Math.round(baseW * rvZoom)}px`;
+  } else {
+    stage.classList.remove('zoomed');
+    img.style.width = '';
+    stage.scrollTo(0, 0);
+  }
+}
+
+function updateReviewModal() {
+  const item = REVIEWS[rvActiveIdx];
+  const img = document.getElementById('rvImg');
+  const counter = document.getElementById('rvCounter');
+  if (!item || !img || !counter) return;
+
+  img.src = item.src;
+  img.alt = item.alt;
+  counter.textContent = `Client Review ${item.id} of ${REVIEWS.length}`;
+  rvZoom = 1;
+  applyReviewZoom();
+}
+
+function openReviewModal(idx) {
+  rvActiveIdx = Math.max(0, Math.min(REVIEWS.length - 1, idx));
+  updateReviewModal();
+  document.getElementById('reviewModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeReviewModal() {
+  document.getElementById('reviewModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function stepReviewModal(delta) {
+  rvActiveIdx = (rvActiveIdx + delta + REVIEWS.length) % REVIEWS.length;
+  updateReviewModal();
+}
+
+function setReviewZoom(nextZoom) {
+  rvZoom = Math.max(1, Math.min(3.5, Math.round(nextZoom * 100) / 100));
+  applyReviewZoom();
+}
+
+/* Lightbox Controls & Drag-to-Pan */
+(function initReviewLightbox() {
+  const modal = document.getElementById('reviewModal');
+  const stage = document.getElementById('rvStage');
+  const img = document.getElementById('rvImg');
+  if (!modal || !stage || !img) return;
+
+  document.getElementById('rvClose').onclick = closeReviewModal;
+  document.getElementById('rvPrev').onclick = () => stepReviewModal(-1);
+  document.getElementById('rvNext').onclick = () => stepReviewModal(1);
+  document.getElementById('rvZoomIn').onclick = () => setReviewZoom(rvZoom + 0.5);
+  document.getElementById('rvZoomOut').onclick = () => setReviewZoom(rvZoom - 0.5);
+  document.getElementById('rvZoomReset').onclick = () => setReviewZoom(1);
+
+  let dragged = false;
+  let downX = 0, downY = 0, startLeft = 0, startTop = 0, isDown = false;
+
+  img.addEventListener('mousedown', e => {
+    if (rvZoom <= 1) return;
+    isDown = true;
+    dragged = false;
+    downX = e.clientX;
+    downY = e.clientY;
+    startLeft = stage.scrollLeft;
+    startTop = stage.scrollTop;
+    stage.classList.add('dragging');
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!isDown) return;
+    const dx = e.clientX - downX;
+    const dy = e.clientY - downY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragged = true;
+    stage.scrollLeft = startLeft - dx;
+    stage.scrollTop = startTop - dy;
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!isDown) return;
+    isDown = false;
+    stage.classList.remove('dragging');
+  });
+
+  img.addEventListener('click', () => {
+    if (dragged) { dragged = false; return; }
+    setReviewZoom(rvZoom > 1 ? 1 : 2);
+  });
+
+  stage.addEventListener('click', e => {
+    if (e.target === stage && rvZoom === 1) closeReviewModal();
+  });
+
+  stage.addEventListener('wheel', e => {
+    if (!modal.classList.contains('open')) return;
+    if (e.ctrlKey || rvZoom === 1) {
+      e.preventDefault();
+      setReviewZoom(rvZoom + (e.deltaY < 0 ? 0.25 : -0.25));
+    }
+  }, { passive: false });
+
+  window.addEventListener('keydown', e => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeReviewModal();
+    else if (e.key === 'ArrowLeft') stepReviewModal(-1);
+    else if (e.key === 'ArrowRight') stepReviewModal(1);
+    else if (e.key === '+' || e.key === '=') setReviewZoom(rvZoom + 0.5);
+    else if (e.key === '-') setReviewZoom(rvZoom - 0.5);
+    else if (e.key === '0') setReviewZoom(1);
+  });
+
+  window.addEventListener('resize', () => {
+    if (document.getElementById('rvTrack')) renderReviewGallery();
+    if (modal.classList.contains('open')) applyReviewZoom();
+  });
+})();
+
+/* ---------- Init ---------- */
+document.getElementById('cartOpen').onclick = openCart;
+document.getElementById('cartClose').onclick = closeCart;
+document.getElementById('overlay').onclick = closeCart;
+document.getElementById('menuToggle').onclick = () => document.getElementById('navLinks').classList.toggle('open');
+window.addEventListener('hashchange', go);
+updateCartUI();
+go();
