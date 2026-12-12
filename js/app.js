@@ -6,7 +6,6 @@ const CATS = {
   fragrances: 'Sacred Fragrances',
   ritual: 'Ritual Water & Tilak',
   books: 'Sacred Books',
-  vastu: 'Vastu & Crystal',
 };
 
 const PRODUCTS = [
@@ -264,108 +263,6 @@ const PRODUCTS = [
       '320-page physical print edition (Hindi) by Anjanaa Reetoria',
       'Deep reflection on devotion, dignity, and prosperity',
       'Available for Pan-India courier dispatch',
-    ],
-  },
-
-  // ===== VASTU & CRYSTAL =====
-  {
-    id: 'yantra',
-    name: 'Shree Yantra (Metal)',
-    cat: 'vastu',
-    badge: 'VASTU CLASSIC',
-    badgeTone: 'gold',
-    price: 1499,
-    mrp: 2499,
-    rating: 4.9,
-    reviews: 214,
-    img: null,
-    tone: 'dark',
-    tagline: 'Precision Sacred Geometry Plaque for Puja Room & Workspace',
-    desc: 'Revered as the sovereign instrument of sacred geometry, the metal Shree Yantra brings visual harmony and centered focus to your home altar, study desk, or business cash counter.',
-    feats: [
-      'Precision-etched sacred geometric proportions',
-      'Polished gold-tone metal finish',
-      'Ideal for home altars, office desks, and cash counters',
-    ],
-  },
-  {
-    id: 'meru',
-    name: 'Meru Shree Yantra (Brass)',
-    cat: 'vastu',
-    badge: '3D BRASS MERU',
-    badgeTone: 'gold',
-    price: 2199,
-    mrp: 3499,
-    rating: 5.0,
-    reviews: 164,
-    img: null,
-    tone: 'light',
-    tagline: 'Solid Brass 3D Maha Meru Chakra for Home & Office Vastu',
-    desc: 'The three-dimensional Maha Meru Shree Yantra cast in solid brass is a timeless Vastu centerpiece designed to anchor stillness, order, and balanced energy in homes and studios.',
-    feats: [
-      'Solid cast brass 3D Maha Meru geometry',
-      'Heavy heirloom-grade craftsmanship',
-      'Suitable for northeast corners, altars, and workspaces',
-    ],
-  },
-  {
-    id: 'bracelet',
-    name: 'Money Magnet Crystal Bracelet',
-    cat: 'vastu',
-    badge: 'NATURAL CRYSTALS',
-    badgeTone: 'teal',
-    price: 999,
-    mrp: 1799,
-    rating: 4.9,
-    reviews: 279,
-    img: null,
-    tone: 'dark',
-    tagline: '8mm Natural Pyrite, Citrine & Green Aventurine Stretch Bracelet',
-    desc: 'Hand-strung with natural 8mm beads of golden Pyrite, sunny Citrine, and calming Green Aventurine—a classic crystal pairing worn daily for grounded confidence and focused intention.',
-    feats: [
-      'Natural 8mm Pyrite, Citrine, and Green Aventurine beads',
-      'Comfortable unisex stretch fit for everyday wear',
-      'Includes soft cloth pouch for safekeeping',
-    ],
-  },
-  {
-    id: 'tortoise',
-    name: 'Brass Tortoise with Shree Yantra Plate',
-    cat: 'vastu',
-    badge: 'STABILITY ANCHOR',
-    badgeTone: 'teal',
-    price: 1299,
-    mrp: 2199,
-    rating: 4.9,
-    reviews: 142,
-    img: null,
-    tone: 'light',
-    tagline: 'Handcrafted Brass Kachua Resting on Engraved Yantra Plate',
-    desc: 'In Vastu tradition, the tortoise symbolizes steadiness, patience, and enduring foundation. Paired with a finely engraved brass Shree Yantra plate, this piece elevates any entryway or study table.',
-    feats: [
-      'Handcrafted solid brass tortoise & matching plate',
-      'Symbol of steady, grounded growth and patience',
-      'Thoughtful housewarming or business-opening gift',
-    ],
-  },
-  {
-    id: 'tortoise2',
-    name: 'Ashtalakshmi Vastu Brass Turtle',
-    cat: 'vastu',
-    badge: 'HERITAGE PIECE',
-    badgeTone: 'gold',
-    price: 1899,
-    mrp: 2999,
-    rating: 5.0,
-    reviews: 98,
-    img: null,
-    tone: 'dark',
-    tagline: 'Intricately Carved Brass Turtle with Sacred Shri Yantra Shell',
-    desc: 'An heirloom-quality brass Vastu turtle featuring sacred Ashtalakshmi motifs and an intricate Shri Yantra engraving—crafted for festive gifting, office desks, and home sanctuaries.',
-    feats: [
-      'Detailed Ashtalakshmi & Shri Yantra relief carving',
-      'Antique-finished solid brass construction',
-      'Ideal for Diwali, housewarming, and milestone gifting',
     ],
   },
 ];
@@ -767,13 +664,13 @@ function renderHome() {
             <span class="eyebrow">KARORON KI DUKAAN · THE STORE</span>
             <h2>Explore all ${PRODUCTS.length} curated prosperity essentials &amp; books.</h2>
             <p>
-              Alongside her coaching and YouTube sessions, Anjanaa Reetoria curated the Karoron ki Dukaan store—featuring the flagship Karodon Ka Wallet, Karodon Ka Dollar, sacred fragrances, ritual water &amp; tilak, Vastu instruments, and printed books.
+              Alongside her coaching and YouTube sessions, Anjanaa Reetoria curated the Karoron ki Dukaan store—featuring the flagship Karodon Ka Wallet, Karodon Ka Dollar, sacred fragrances, ritual water &amp; tilak, and printed books.
             </p>
             <div class="check-grid">
               <div>Consecrated Wallets &amp; Tokens</div>
               <div>Pure Botanical Fragrances</div>
               <div>Physical Printed Books</div>
-              <div>Vastu &amp; Crystal Pieces</div>
+              <div>Ritual Water &amp; Victory Tilak</div>
             </div>
             <div style="display:flex;gap:12px;flex-wrap:wrap">
               <a class="btn btn-gold" href="#/products">Open Full Shop &rarr;</a>
