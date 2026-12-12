@@ -267,21 +267,6 @@ const PRODUCTS = [
   },
 ];
 
-const TESTIMONIALS = [
-  {
-    quote: '“Karodon Ka Wallet and the morning cup ritual shifted my panic around money into a calmer daily practice.”',
-    author: 'POOJA SHARMA · MUMBAI',
-  },
-  {
-    quote: '“Anjanaa ji’s words in Karodon Ki Baatein met me exactly where I was. The quality feels genuinely considered.”',
-    author: 'RAJIV SINGHANIA · INDORE',
-  },
-  {
-    quote: '“The fragrance and dhoop bring an unmistakable temple peace into our home every single evening.”',
-    author: 'MEENAKSHI SUNDARAM · BENGALURU',
-  },
-];
-
 /* ---------- Storage & Helpers ---------- */
 const store = {
   get cart() {
@@ -536,38 +521,50 @@ function go() {
   else renderHome();
 }
 
-/* ---------- HOME (Focused on Anjanaa Reetoria: Who She Is & What She Does) ---------- */
+/* ---------- HOME (Spiritual Journey & Product Connection) ---------- */
 function renderHome() {
-  const workPillars = [
+  const ritualConnections = [
     {
-      icon: '📖',
-      title: 'Author & Wealth Mindset Writer',
-      desc: 'Authored her landmark bilingual book “40 se 40 Crore: Lockdown ke woh 40 din” (“40 to 40 Million”), “Karodon Ki Baatein” (180-page hardcover), and “Main Lakshmi Hoon” (320-page print edition).',
-    },
-    {
-      icon: '🧭',
-      title: 'Life Coach & Abundance Mentor',
-      desc: 'Over a decade of coaching individuals and professionals on breaking subconscious money loops, speech calibration, daily discipline, and aligning practical action with inner clarity.',
-    },
-    {
-      icon: '▶',
-      title: 'YouTube Educator & 365 Days Satsang',
-      desc: 'Guides a growing community of 113,000+ subscribers (2,480+ videos & 11.7M+ views) on @AnjanaReetoria through daily “365 Days Sankalpit Satsang”, SRK Meditation, and mindset talks.',
-    },
-    {
-      icon: '🎙',
-      title: 'Live Webinars, Retreats & Manthans',
-      desc: 'Hosts transformative workshops and residential retreats including “Satyug Ki Baatein”, “Kuber Kalash Sthapana”, and community meet-and-greets across Mumbai, Delhi, Bengaluru, and Indore.',
+      icon: '☕',
+      title: 'Morning Gratitude & Poise',
+      desc: 'Start each morning with calm intention using Karodon Ka Cup for daily affirmations and Safalta Ka Tilak before stepping into important work or study.',
+      link: '#/products',
+      cat: 'essentials',
     },
     {
       icon: '🪔',
-      title: 'Sanatan Wisdom & Vastu Guidance',
-      desc: 'Blends Sanatan philosophy, cosmic transit awareness, and grounded Vastu principles into everyday habits—focusing on reverence for food, mindful speech, and clean spaces.',
+      title: 'Sacred Space & Cleansing',
+      desc: 'Purify your home altar and workspace through the devotional practice of Consecrated Dhoopbatti, Lakshmi Sugandh Set, and Vedic-chanted Karodon Ka Pani.',
+      link: '#/products',
+      cat: 'fragrances',
     },
     {
-      icon: '💛',
-      title: 'Happiness Centre & Community Care',
-      desc: 'Founded Anjana’s Happiness Centre in Indore for senior citizens while supporting students and families through compassionate community initiatives.',
+      icon: '💼',
+      title: 'Mindful Wealth Stewardship',
+      desc: 'Rooted in sacred geometry and respectful abundance habits—Karodon Ka Wallet, Karodon Ka Dollar, and Karodon Ka Hamper act as tangible daily anchors.',
+      link: '#/products',
+      cat: 'essentials',
+    },
+    {
+      icon: '🌸',
+      title: 'Personal Aura & Devotional Calm',
+      desc: 'Pure botanical fragrances—Karodon Ki Khushboo and alcohol-free Karodon Ka Itr—formulated to bring temple-like serenity to your personal presence.',
+      link: '#/products',
+      cat: 'fragrances',
+    },
+    {
+      icon: '✈',
+      title: 'Conscious Journeys & Milestones',
+      desc: 'Carry grounded intention across every border with the Karodon Ki Yatra Passport Cover, crafted as a calm companion for purposeful travel.',
+      link: '#/product/passport',
+      cat: null,
+    },
+    {
+      icon: '📖',
+      title: 'Satsang Wisdom in Print',
+      desc: 'Bring home the core philosophy of her spiritual talks through printed editions—Karodon Ki Baatein and Main Lakshmi Hoon—for quiet daily reflection.',
+      link: '#/products',
+      cat: 'books',
     },
   ];
 
@@ -575,22 +572,22 @@ function renderHome() {
     <section class="hero">
       <div class="wrap hero-in">
         <div>
-          <span class="eyebrow">AUTHOR · LIFE COACH · SPIRITUAL &amp; ABUNDANCE MENTOR</span>
-          <h1>Meet Anjanaa Reetoria — <em>guiding clarity,</em> mindset, and conscious abundance.</h1>
+          <span class="eyebrow">SPIRITUAL MENTOR · AUTHOR · ABUNDANCE GUIDE</span>
+          <h1>Anjanaa Reetoria’s <em>spiritual journey</em> — lived in everyday rituals.</h1>
           <p class="lead">
-            From nearly two decades in Indian television and creative leadership to mentoring over 113,000+ seekers worldwide, Anjanaa Reetoria helps people transform limiting beliefs through inner alignment, Sanatan wisdom, and disciplined daily practice.
+            Through more than a decade of Sadhana, Satsang, and mindful mentorship, Anjanaa Reetoria’s spiritual path shaped every consecrated creation at Karoron ki Dukaan—turning simple daily habits into quiet reminders of gratitude, clarity, and abundance.
           </p>
           <div class="hero-cta">
             <a class="btn btn-gold" href="#/products">Explore Shop (${PRODUCTS.length} Products) &rarr;</a>
             <a class="btn btn-ghost" href="https://www.youtube.com/@AnjanaReetoria" target="_blank" rel="noopener noreferrer">YouTube @AnjanaReetoria &nearr;</a>
-            <a class="btn btn-ghost" href="#/about">Read Full Story</a>
+            <a class="btn btn-ghost" href="#/about">Our Story</a>
           </div>
         </div>
         <div class="hero-card">
-          <img src="${IMG('anjana-portrait.jpg')}" alt="Anjanaa Reetoria — Author, Life Coach &amp; Spiritual Mentor">
+          <img src="${IMG('anjana-portrait.jpg')}" alt="Anjanaa Reetoria — Spiritual Mentor &amp; Founder">
           <div class="hero-caption">
             <span><strong>Anjanaa Reetoria</strong> · Founder, Karoron ki Dukaan</span>
-            <span>Author · Mentor</span>
+            <span>Spiritual Mentor</span>
           </div>
         </div>
       </div>
@@ -599,34 +596,34 @@ function renderHome() {
     <section class="trust-band">
       <div class="wrap">
         <div class="trust">
-          <div class="t"><b>10+ Years</b><span>Life coaching &amp; mindset mentorship</span></div>
-          <div class="t"><b>113K+ Subscribers</b><span>2,480+ videos &amp; 11.7M+ YouTube views</span></div>
-          <div class="t"><b>~20 Years</b><span>Television &amp; creative direction career</span></div>
-          <div class="t"><b>3 Print Books</b><span>40 se 40 Crore, Karodon Ki Baatein &amp; Main Lakshmi Hoon</span></div>
+          <div class="t"><b>365 Days Satsang</b><span>Daily devotional alignment &amp; inner stillness</span></div>
+          <div class="t"><b>10+ Years Sadhana</b><span>Guiding seekers in mindset &amp; spiritual discipline</span></div>
+          <div class="t"><b>113K+ Seekers</b><span>Connected through @AnjanaReetoria community</span></div>
+          <div class="t"><b>${PRODUCTS.length} Sacred Creations</b><span>Objects &amp; print books born from daily practice</span></div>
         </div>
       </div>
     </section>
 
     <section class="block">
       <div class="wrap about-grid">
-        <img src="${IMG('anjana-stage.jpg')}" alt="Anjanaa Reetoria speaking on stage" style="object-position:top center">
+        <img src="${IMG('anjana-stage.jpg')}" alt="Anjanaa Reetoria sharing spiritual wisdom" style="object-position:top center">
         <div>
-          <span class="eyebrow">WHO IS ANJANAA REETORIA</span>
-          <h2>“Destiny is not written on your hand. It is written from your hand.”</h2>
+          <span class="eyebrow">HER SPIRITUAL JOURNEY</span>
+          <h2>“Every sacred object is a quiet reminder to return to gratitude and intention.”</h2>
           <p>
-            Born in <strong>Gwalior</strong> and shaped professionally in <strong>Mumbai</strong>, Anjanaa Reetoria spent nearly twenty years in the Indian television and media industry as a Creative Director (including major television projects such as <em>Naagin</em>) and served as a Creative Consultant with <strong>MX Player</strong> (Times Group).
+            Anjanaa Reetoria’s spiritual journey grew out of years of personal sadhana, Sanatan contemplation, and guiding thousands through <em>365 Days Sankalpit Satsang</em>, meditation, and live spiritual retreats.
           </p>
           <p>
-            Behind the scenes, she navigated intense personal trials—raising her young daughter as a single parent in Mumbai and rebuilding from bank balances as low as ₹26 to ₹70. Within three focused years of transforming her thinking, speech, and daily discipline, she turned a decade of struggle into purpose-driven abundance.
+            Along that path, she saw that lasting transformation does not happen in isolation—it happens in how we begin our mornings, purify our living spaces, honor our work, and treat the wealth that flows through our hands.
           </p>
           <p>
-            Today, connected closely with <strong>Indore, Madhya Pradesh</strong>, she teaches that real prosperity begins within—through accountability, clean habits, and purposeful action rather than shortcuts or fatalism.
+            <strong>Karoron ki Dukaan</strong> was born directly from those practices: translating daily spiritual discipline into consecrated objects, pure fragrances, ritual water &amp; tilak, and printed books that fit naturally into your home and routine.
           </p>
           <div class="bio-tags">
-            <span class="bio-tag">Gwalior &rarr; Mumbai &rarr; Indore</span>
-            <span class="bio-tag">Former TV Creative Director</span>
-            <span class="bio-tag">365 Days Satsang Host</span>
-            <span class="bio-tag">Anjana’s Happiness Centre</span>
+            <span class="bio-tag">Daily Sadhana &amp; Sankalp</span>
+            <span class="bio-tag">365 Days Satsang</span>
+            <span class="bio-tag">Consecrated Essentials</span>
+            <span class="bio-tag">Dharma-Centered Abundance</span>
           </div>
         </div>
       </div>
@@ -636,15 +633,15 @@ function renderHome() {
       <div class="wrap">
         <div class="sec-top">
           <div>
-            <span class="eyebrow">WHAT SHE DOES</span>
-            <h2>Teachings, books, coaching, and community work.</h2>
-            <p>Every initiative led by Anjanaa Reetoria connects mindset clarity with practical everyday living.</p>
+            <span class="eyebrow">FROM PRACTICE TO PRODUCT</span>
+            <h2>How her spiritual journey connects to every creation.</h2>
+            <p>Each piece in our collection supports a real habit from Anjanaa Reetoria’s teachings—from morning prayer to mindful wealth stewardship.</p>
           </div>
-          <a class="sec-link" href="#/about">Explore her full philosophy &rarr;</a>
+          <a class="sec-link" href="#/products">Shop all ${PRODUCTS.length} products &rarr;</a>
         </div>
         <div class="work-grid">
-          ${workPillars.map(w => `
-            <article class="work-card">
+          ${ritualConnections.map(w => `
+            <article class="work-card" style="cursor:pointer" onclick="${w.cat ? `setShopCat('${w.cat}');` : ''}location.hash='${w.link}'">
               <div class="work-icon">${w.icon}</div>
               <h3>${w.title}</h3>
               <p>${w.desc}</p>
@@ -661,10 +658,10 @@ function renderHome() {
             <img src="${IMG('wallet.jpg')}" alt="Karodon ki Dukaan Curated Collection">
           </div>
           <div class="spotlight-panel">
-            <span class="eyebrow">KARORON KI DUKAAN · THE STORE</span>
+            <span class="eyebrow">KARORON KI DUKAAN · THE COLLECTION</span>
             <h2>Explore all ${PRODUCTS.length} curated prosperity essentials &amp; books.</h2>
             <p>
-              Alongside her coaching and YouTube sessions, Anjanaa Reetoria curated the Karoron ki Dukaan store—featuring the flagship Karodon Ka Wallet, Karodon Ka Dollar, sacred fragrances, ritual water &amp; tilak, and printed books.
+              Discover the flagship Karodon Ka Wallet, Karodon Ka Dollar, sacred fragrances, ritual water &amp; tilak, and printed books—crafted to keep your spiritual alignment present every day.
             </p>
             <div class="check-grid">
               <div>Consecrated Wallets &amp; Tokens</div>
@@ -700,29 +697,6 @@ function renderHome() {
             <div class="rv-dots" id="rvDots"></div>
             <button class="rv-arrow" onclick="shiftReviewPage(1)" aria-label="Next reviews">&rsaquo;</button>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="wrap">
-        <div class="sec-top">
-          <div>
-            <span class="eyebrow">WORD FROM SEEKERS</span>
-            <h2>Small rituals. Big shifts in perspective.</h2>
-          </div>
-          <a class="sec-link" href="#/products">Browse all products &rarr;</a>
-        </div>
-        <div class="testi-grid">
-          ${TESTIMONIALS.map(t => `
-            <div class="testi-card">
-              <div>
-                <div class="testi-stars">★★★★★</div>
-                <p class="testi-quote" style="margin-top:14px">${t.quote}</p>
-              </div>
-              <div class="testi-author">${t.author}</div>
-            </div>
-          `).join('')}
         </div>
       </div>
     </section>
