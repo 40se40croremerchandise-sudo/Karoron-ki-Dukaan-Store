@@ -523,51 +523,6 @@ function go() {
 
 /* ---------- HOME (Spiritual Journey & Product Connection) ---------- */
 function renderHome() {
-  const ritualConnections = [
-    {
-      icon: '☕',
-      title: 'Morning Gratitude & Poise',
-      desc: 'Start each morning with calm intention using Karodon Ka Cup for daily affirmations and Safalta Ka Tilak before stepping into important work or study.',
-      link: '#/products',
-      cat: 'essentials',
-    },
-    {
-      icon: '🪔',
-      title: 'Sacred Space & Cleansing',
-      desc: 'Purify your home altar and workspace through the devotional practice of Consecrated Dhoopbatti, Lakshmi Sugandh Set, and Vedic-chanted Karodon Ka Pani.',
-      link: '#/products',
-      cat: 'fragrances',
-    },
-    {
-      icon: '💼',
-      title: 'Mindful Wealth Stewardship',
-      desc: 'Rooted in sacred geometry and respectful abundance habits—Karodon Ka Wallet, Karodon Ka Dollar, and Karodon Ka Hamper act as tangible daily anchors.',
-      link: '#/products',
-      cat: 'essentials',
-    },
-    {
-      icon: '🌸',
-      title: 'Personal Aura & Devotional Calm',
-      desc: 'Pure botanical fragrances—Karodon Ki Khushboo and alcohol-free Karodon Ka Itr—formulated to bring temple-like serenity to your personal presence.',
-      link: '#/products',
-      cat: 'fragrances',
-    },
-    {
-      icon: '✈',
-      title: 'Conscious Journeys & Milestones',
-      desc: 'Carry grounded intention across every border with the Karodon Ki Yatra Passport Cover, crafted as a calm companion for purposeful travel.',
-      link: '#/product/passport',
-      cat: null,
-    },
-    {
-      icon: '📖',
-      title: 'Satsang Wisdom in Print',
-      desc: 'Bring home the core philosophy of her spiritual talks through printed editions—Karodon Ki Baatein and Main Lakshmi Hoon—for quiet daily reflection.',
-      link: '#/products',
-      cat: 'books',
-    },
-  ];
-
   app.innerHTML = `
     <section class="hero">
       <div class="wrap hero-in">
@@ -578,9 +533,7 @@ function renderHome() {
             Through more than a decade of Sadhana, Satsang, and mindful mentorship, Anjanaa Reetoria’s spiritual path shaped every consecrated creation at Karoron ki Dukaan—turning simple daily habits into quiet reminders of gratitude, clarity, and abundance.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-gold" href="#/products">Explore Shop (${PRODUCTS.length} Products) &rarr;</a>
-            <a class="btn btn-ghost" href="https://www.youtube.com/@AnjanaReetoria" target="_blank" rel="noopener noreferrer">YouTube @AnjanaReetoria &nearr;</a>
-            <a class="btn btn-ghost" href="#/about">Our Story</a>
+            <a class="btn btn-gold" href="#/about">Read Full Story &rarr;</a>
           </div>
         </div>
         <div class="hero-card">
@@ -589,17 +542,6 @@ function renderHome() {
             <span><strong>Anjanaa Reetoria</strong> · Founder, Karoron ki Dukaan</span>
             <span>Spiritual Mentor</span>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="trust-band">
-      <div class="wrap">
-        <div class="trust">
-          <div class="t"><b>365 Days Satsang</b><span>Daily devotional alignment &amp; inner stillness</span></div>
-          <div class="t"><b>10+ Years Sadhana</b><span>Guiding seekers in mindset &amp; spiritual discipline</span></div>
-          <div class="t"><b>113K+ Seekers</b><span>Connected through @AnjanaReetoria community</span></div>
-          <div class="t"><b>${PRODUCTS.length} Sacred Creations</b><span>Objects &amp; print books born from daily practice</span></div>
         </div>
       </div>
     </section>
@@ -631,28 +573,6 @@ function renderHome() {
 
     <section class="block block-soft">
       <div class="wrap">
-        <div class="sec-top">
-          <div>
-            <span class="eyebrow">FROM PRACTICE TO PRODUCT</span>
-            <h2>How her spiritual journey connects to every creation.</h2>
-            <p>Each piece in our collection supports a real habit from Anjanaa Reetoria’s teachings—from morning prayer to mindful wealth stewardship.</p>
-          </div>
-          <a class="sec-link" href="#/products">Shop all ${PRODUCTS.length} products &rarr;</a>
-        </div>
-        <div class="work-grid">
-          ${ritualConnections.map(w => `
-            <article class="work-card" style="cursor:pointer" onclick="${w.cat ? `setShopCat('${w.cat}');` : ''}location.hash='${w.link}'">
-              <div class="work-icon">${w.icon}</div>
-              <h3>${w.title}</h3>
-              <p>${w.desc}</p>
-            </article>
-          `).join('')}
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="wrap">
         <div class="spotlight">
           <div class="spotlight-media">
             <img src="${IMG('wallet.jpg')}" alt="Karodon ki Dukaan Curated Collection">
@@ -678,7 +598,7 @@ function renderHome() {
       </div>
     </section>
 
-    <section class="block block-soft">
+    <section class="block">
       <div class="wrap">
         <div class="sec-top">
           <div>
