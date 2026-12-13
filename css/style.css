@@ -2019,6 +2019,203 @@ footer.site {
   background: rgba(6, 34, 30, 0.85);
 }
 
+/* ---------- Admin Panel ---------- */
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 22px 0 24px;
+  flex-wrap: wrap;
+}
+
+.admin-toolbar-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.admin-btn-sm {
+  padding: 9px 16px;
+  font-size: 0.82rem;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 28px;
+  align-items: start;
+}
+
+.admin-form-card {
+  position: sticky;
+  top: 86px;
+}
+
+.admin-preview-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  margin-bottom: 16px;
+}
+
+.admin-preview-box {
+  width: 74px;
+  height: 74px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--teal-900);
+  color: var(--gold-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+
+.admin-preview-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-list-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+
+.admin-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.admin-list-head h3 {
+  font-family: var(--serif);
+  font-size: 1.65rem;
+}
+
+.admin-items {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  background: #FCFEFE;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+
+.admin-item.editing {
+  border-color: var(--teal-700);
+  box-shadow: 0 0 0 2px rgba(13, 122, 125, 0.18);
+  background: #F4FBFB;
+}
+
+.admin-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--teal-900);
+  color: var(--gold-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 1.4rem;
+}
+
+.admin-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-item-meta {
+  min-width: 0;
+}
+
+.admin-item-meta h4 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.admin-item-sub {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.admin-item-price {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--teal-900);
+  margin-top: 4px;
+}
+
+.admin-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.act-btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--teal-900);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.act-btn:hover {
+  background: var(--bg-soft);
+}
+
+.act-btn.edit {
+  background: var(--teal-900);
+  color: #fff;
+  border-color: var(--teal-900);
+}
+
+.act-btn.edit:hover {
+  background: var(--teal-800);
+}
+
+.act-btn.del {
+  color: var(--danger);
+  border-color: #ECCACA;
+}
+
+.act-btn.del:hover {
+  background: #FDF1F1;
+}
+
 @media (max-width: 1024px) {
   .grid, .work-grid, .rv-track.rv-all {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2101,11 +2298,11 @@ footer.site {
   .sec-top {
     margin-bottom: 24px;
   }
-  .detail, .contact-grid, .about-grid, .spotlight, .promise-box, .chronicle-grid, .note-desk {
+  .detail, .contact-grid, .about-grid, .spotlight, .promise-box, .chronicle-grid, .note-desk, .admin-grid {
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .detail .big {
+  .detail .big, .admin-form-card {
     position: static;
   }
   .spotlight-media img {
@@ -2185,9 +2382,29 @@ footer.site {
     padding: 10px 4px 2px;
   }
 
-  .spotlight-panel, .note-desk, .promise-box, .form-card, .chron-card {
+  .spotlight-panel, .note-desk, .promise-box, .form-card, .chron-card, .admin-list-card {
     padding: 22px 18px;
     border-radius: 18px;
+  }
+  .admin-item {
+    grid-template-columns: 56px 1fr;
+  }
+  .admin-thumb {
+    width: 56px;
+    height: 56px;
+  }
+  .admin-actions {
+    grid-column: 1 / -1;
+  }
+  .admin-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .admin-toolbar-actions {
+    width: 100%;
+  }
+  .admin-toolbar-actions .btn {
+    flex: 1;
   }
   .check-grid {
     grid-template-columns: 1fr;

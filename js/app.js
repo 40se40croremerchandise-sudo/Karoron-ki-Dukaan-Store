@@ -8,7 +8,7 @@ const CATS = {
   books: 'Sacred Books',
 };
 
-const PRODUCTS = [
+const DEFAULT_PRODUCTS = [
   // ===== CONSECRATED ESSENTIALS =====
   {
     id: 'wallet',
@@ -267,6 +267,34 @@ const PRODUCTS = [
   },
 ];
 
+const PRODUCTS_KEY = 'kkd_products_v1';
+
+function loadProducts() {
+  try {
+    const raw = localStorage.getItem(PRODUCTS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) return parsed;
+    }
+  } catch {}
+  return DEFAULT_PRODUCTS.map(p => ({ ...p, feats: Array.isArray(p.feats) ? [...p.feats] : [] }));
+}
+
+function saveProducts() {
+  localStorage.setItem(PRODUCTS_KEY, JSON.stringify(PRODUCTS));
+}
+
+let PRODUCTS = loadProducts();
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /* ---------- Storage & Helpers ---------- */
 const store = {
   get cart() {
@@ -518,6 +546,7 @@ function go() {
   else if (page === 'products') renderShop();
   else if (page === 'about') renderAbout();
   else if (page === 'contact') renderContact();
+  else if (page === 'admin') renderAdmin();
   else renderHome();
 }
 
@@ -982,6 +1011,376 @@ function joinCircle(e) {
   if (!input.value.trim()) return;
   input.value = '';
   toast('Welcome to the Karoron ki Dukaan circle');
+}
+
+/* ---------- ADMIN PANEL (Full Catalog CRUD) ---------- */
+let adminEditId = null;
+let adminQuery = '';
+let adminDraftImg = '';
+
+function renderAdminFormMarkup() {
+  const p = adminEditId ? byId(adminEditId) : null;
+  if (adminEditId && !p) adminEditId = null;
+  const editing = Boolean(p);
+  const imgVal = adminDraftImg || (p ? p.img : '');
+  const featsVal = p && Array.isArray(p.feats) ? p.feats.join('\n') : '';
+
+  return `
+    <span class="eyebrow">${editing ? 'EDITING PRODUCT' : 'CREATE PRODUCT'}</span>
+    <h2 style="font-size:1.35rem;margin-bottom:6px">${editing ? 'Edit: ' + esc(p.name) : 'Add New Product'}</h2>
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:18px">
+      ${editing ? 'Modify any field below and save changes. Updates appear immediately across Home, Shop, and Cart.' : 'Add a new piece or book to the catalog. Changes are saved automatically in your browser.'}
+    </p>
+
+    <div class="admin-preview-row">
+      <div class="admin-preview-box">
+        ${imgVal ? `<img id="apImgPreview" src="${esc(imgVal)}" alt="Product preview">` : `<span id="apImgPlaceholder" style="font-size:0.75rem;color:var(--muted);text-align:center;padding:8px">No image</span>`}
+      </div>
+      <div style="min-width:0">
+        <div class="field" style="margin-bottom:10px">
+          <label for="apImg">Photo URL or Asset Path</label>
+          <input id="apImg" value="${esc(imgVal)}" placeholder="assets/wallet.jpg or https://...">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="apFile">Or Upload Photo From Device</label>
+          <input id="apFile" type="file" accept="image/*" style="padding:8px">
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="apName">Product Name *</label>
+      <input id="apName" value="${esc(p ? p.name : '')}" placeholder="e.g. Karodon Ka Diya">
+    </div>
+
+    <div class="form-2col">
+      <div class="field">
+        <label for="apCat">Category</label>
+        <select id="apCat">
+          ${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${(p && p.cat === k) ? 'selected' : ''}>${esc(v)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field">
+        <label for="apBadge">Badge Label</label>
+        <input id="apBadge" value="${esc(p ? (p.badge || '') : '')}" placeholder="e.g. SIGNATURE BESTSELLER">
+      </div>
+    </div>
+
+    <div class="form-2col">
+      <div class="field">
+        <label for="apTone">Badge Style</label>
+        <select id="apTone">
+          <option value="teal" ${(!p || p.badgeTone === 'teal') ? 'selected' : ''}>Blue-Green (Teal)</option>
+          <option value="gold" ${(p && p.badgeTone === 'gold') ? 'selected' : ''}>Royal Gold</option>
+          <option value="dark" ${(p && p.badgeTone === 'dark') ? 'selected' : ''}>Deep Ink</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="apRating">Rating (1.0 – 5.0)</label>
+        <input id="apRating" type="number" step="0.1" min="1" max="5" value="${esc(p ? p.rating : 5.0)}">
+      </div>
+    </div>
+
+    <div class="form-2col">
+      <div class="field">
+        <label for="apPrice">Sale Price (₹) *</label>
+        <input id="apPrice" type="number" min="1" value="${esc(p ? p.price : '')}" placeholder="e.g. 1499">
+      </div>
+      <div class="field">
+        <label for="apMrp">Compare-at MRP (₹, optional)</label>
+        <input id="apMrp" type="number" min="0" value="${esc(p && p.mrp ? p.mrp : '')}" placeholder="e.g. 2499">
+      </div>
+    </div>
+
+    <div class="form-2col">
+      <div class="field">
+        <label for="apReviews">Verified Reviews Count</label>
+        <input id="apReviews" type="number" min="0" value="${esc(p ? p.reviews : 0)}">
+      </div>
+      <div class="field">
+        <label for="apTagline">Short Tagline</label>
+        <input id="apTagline" value="${esc(p ? (p.tagline || '') : '')}" placeholder="Short one-line subtitle for Shop card">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="apDesc">Full Description *</label>
+      <textarea id="apDesc" rows="4" placeholder="Detailed product description...">${esc(p ? (p.desc || '') : '')}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="apFeats">Key Features (one per line)</label>
+      <textarea id="apFeats" rows="4" placeholder="Feature 1&#10;Feature 2&#10;Feature 3">${esc(featsVal)}</textarea>
+    </div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+      <button type="button" class="btn btn-teal" style="flex:1;min-width:160px" onclick="saveAdminProduct()">
+        ${editing ? 'Save Changes' : 'Add Product'}
+      </button>
+      ${editing ? `<a class="btn btn-outline" href="#/product/${esc(p.id)}">View Live</a>` : ''}
+      <button type="button" class="btn btn-outline" onclick="startNewProduct()">
+        ${editing ? 'Cancel Edit' : 'Clear Form'}
+      </button>
+    </div>
+  `;
+}
+
+function bindAdminFormEvents() {
+  const imgInput = document.getElementById('apImg');
+  const fileInput = document.getElementById('apFile');
+  const previewWrap = document.querySelector('.admin-preview-box');
+
+  const updatePreview = src => {
+    adminDraftImg = src;
+    if (!previewWrap) return;
+    if (src) {
+      previewWrap.innerHTML = `<img id="apImgPreview" src="${esc(src)}" alt="Product preview">`;
+    } else {
+      previewWrap.innerHTML = `<span id="apImgPlaceholder" style="font-size:0.75rem;color:var(--muted);text-align:center;padding:8px">No image</span>`;
+    }
+  };
+
+  if (imgInput) {
+    imgInput.oninput = e => updatePreview(e.target.value.trim());
+  }
+  if (fileInput) {
+    fileInput.onchange = e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = String(ev.target.result || '');
+        if (imgInput) imgInput.value = dataUrl;
+        updatePreview(dataUrl);
+        toast('Photo loaded — click Save to apply');
+      };
+      reader.readAsDataURL(file);
+    };
+  }
+}
+
+function drawAdminList() {
+  const container = document.getElementById('adminItems');
+  const countEl = document.getElementById('apCount');
+  if (!container) return;
+  const q = adminQuery.trim().toLowerCase();
+  const list = PRODUCTS.filter(p => !q || (p.name + ' ' + (CATS[p.cat] || '') + ' ' + (p.tagline || '') + ' ' + (p.desc || '')).toLowerCase().includes(q));
+
+  if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? 'ITEM' : 'ITEMS'}`;
+  container.innerHTML = list.length
+    ? list.map(p => `
+      <div class="admin-item ${p.id === adminEditId ? 'editing' : ''}">
+        ${p.img
+          ? `<img class="admin-thumb" src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy">`
+          : `<div class="admin-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--teal-700)">${esc(p.name.charAt(0))}</div>`}
+        <div class="admin-item-meta">
+          <strong>${esc(p.name)}</strong>
+          <div class="admin-item-sub">${esc(CATS[p.cat] || p.cat)}${p.badge ? ' · ' + esc(p.badge) : ''}</div>
+          <div class="admin-item-price">${inr(p.price)}${p.mrp ? ` <span class="mrp">${inr(p.mrp)}</span>` : ''}</div>
+        </div>
+        <div class="admin-actions">
+          <button type="button" class="act-btn edit" onclick="editAdminProduct('${esc(p.id)}')">Edit</button>
+          <button type="button" class="act-btn del" onclick="deleteAdminProduct('${esc(p.id)}')">Delete</button>
+        </div>
+      </div>
+    `).join('')
+    : '<p style="text-align:center;color:var(--muted);padding:28px 0">No matching products found.</p>';
+}
+
+function renderAdmin() {
+  app.innerHTML = `
+    <section class="shop-header">
+      <div class="wrap">
+        <span class="eyebrow">STORE CATALOG MANAGER</span>
+        <h1>Admin Product Studio</h1>
+        <p>Edit existing products, rewrite descriptions, update prices or photos, and add new items to the Shop.</p>
+
+        <div class="admin-toolbar">
+          <div class="search-box">
+            <input id="apSearch" type="search" placeholder="Search products by name, category, or description...">
+          </div>
+          <div class="admin-toolbar-actions">
+            <button type="button" class="btn btn-teal admin-btn-sm" onclick="startNewProduct()">+ Add New Product</button>
+            <button type="button" class="btn btn-outline admin-btn-sm" onclick="exportProducts()">Export JSON</button>
+            <button type="button" class="btn btn-outline admin-btn-sm" onclick="resetProducts()">Reset Defaults</button>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="form-card admin-form-card" id="adminFormCard">
+            ${renderAdminFormMarkup()}
+          </div>
+          <div class="admin-list-card">
+            <div class="admin-list-head">
+              <h2 style="font-size:1.25rem;margin:0">All Shop Products</h2>
+              <span class="count-label" id="apCount">${PRODUCTS.length} ITEMS</span>
+            </div>
+            <div class="admin-items" id="adminItems"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  `;
+
+  const searchEl = document.getElementById('apSearch');
+  if (searchEl) {
+    searchEl.value = adminQuery;
+    searchEl.oninput = e => {
+      adminQuery = e.target.value;
+      drawAdminList();
+    };
+  }
+  bindAdminFormEvents();
+  drawAdminList();
+}
+
+function startNewProduct() {
+  adminEditId = null;
+  adminDraftImg = '';
+  const card = document.getElementById('adminFormCard');
+  if (card) {
+    card.innerHTML = renderAdminFormMarkup();
+    bindAdminFormEvents();
+  }
+  drawAdminList();
+  if (card && window.innerWidth <= 860) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function editAdminProduct(id) {
+  const p = byId(id);
+  if (!p) return;
+  adminEditId = id;
+  adminDraftImg = '';
+  const card = document.getElementById('adminFormCard');
+  if (card) {
+    card.innerHTML = renderAdminFormMarkup();
+    bindAdminFormEvents();
+    card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  drawAdminList();
+}
+
+function saveAdminProduct() {
+  const name = document.getElementById('apName').value.trim();
+  const cat = document.getElementById('apCat').value;
+  const badge = document.getElementById('apBadge').value.trim();
+  const badgeTone = document.getElementById('apTone').value;
+  const price = parseInt(document.getElementById('apPrice').value, 10);
+  const mrpRaw = parseInt(document.getElementById('apMrp').value, 10);
+  const mrp = mrpRaw > 0 ? mrpRaw : null;
+  const ratingRaw = parseFloat(document.getElementById('apRating').value);
+  const rating = (!Number.isNaN(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5) ? ratingRaw : 5.0;
+  const reviewsRaw = parseInt(document.getElementById('apReviews').value, 10);
+  const reviews = (!Number.isNaN(reviewsRaw) && reviewsRaw >= 0) ? reviewsRaw : 0;
+  const img = document.getElementById('apImg').value.trim();
+  const tagline = document.getElementById('apTagline').value.trim();
+  const desc = document.getElementById('apDesc').value.trim();
+  const feats = document.getElementById('apFeats').value
+    .split(/\r?\n/)
+    .map(line => line.trim())
+    .filter(Boolean);
+
+  if (!name || !price || price < 1 || !desc) {
+    toast('Please enter Product Name, valid Sale Price, and Full Description');
+    return;
+  }
+
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
+  const payload = {
+    id: adminEditId || (slug + '-' + Date.now().toString().slice(-4)),
+    name,
+    cat,
+    badge: badge || null,
+    badgeTone,
+    price,
+    mrp,
+    rating,
+    reviews,
+    img: img || IMG('dollar.jpg'),
+    tagline: tagline || name,
+    desc,
+    feats,
+  };
+
+  if (adminEditId) {
+    const idx = PRODUCTS.findIndex(item => item.id === adminEditId);
+    if (idx !== -1) PRODUCTS[idx] = payload;
+    else PRODUCTS.unshift(payload);
+  } else {
+    PRODUCTS.unshift(payload);
+    adminEditId = payload.id;
+  }
+
+  try {
+    saveProducts();
+    toast('Product saved to store catalog');
+  } catch (err) {
+    toast('Storage limit reached (try a smaller uploaded image or URL)');
+    return;
+  }
+
+  adminDraftImg = '';
+  const card = document.getElementById('adminFormCard');
+  if (card) {
+    card.innerHTML = renderAdminFormMarkup();
+    bindAdminFormEvents();
+  }
+  drawAdminList();
+}
+
+function deleteAdminProduct(id) {
+  const p = byId(id);
+  if (!p) return;
+  if (!confirm(`Delete "${p.name}" from the catalog?`)) return;
+  PRODUCTS = PRODUCTS.filter(item => item.id !== id);
+  if (adminEditId === id) {
+    adminEditId = null;
+    adminDraftImg = '';
+  }
+  saveProducts();
+  const c = store.cart;
+  if (c[id]) {
+    delete c[id];
+    store.cart = c;
+    updateCartUI();
+  }
+  const card = document.getElementById('adminFormCard');
+  if (card) {
+    card.innerHTML = renderAdminFormMarkup();
+    bindAdminFormEvents();
+  }
+  drawAdminList();
+  toast('Product removed from catalog');
+}
+
+function exportProducts() {
+  const blob = new Blob([JSON.stringify(PRODUCTS, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'karoron-products.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Exported catalog JSON');
+}
+
+function resetProducts() {
+  if (!confirm('Reset all products back to the default catalog? Any edits will be overwritten.')) return;
+  localStorage.removeItem(PRODUCTS_KEY);
+  PRODUCTS = loadProducts();
+  adminEditId = null;
+  adminDraftImg = '';
+  const card = document.getElementById('adminFormCard');
+  if (card) {
+    card.innerHTML = renderAdminFormMarkup();
+    bindAdminFormEvents();
+  }
+  drawAdminList();
+  toast('Catalog restored to defaults');
 }
 
 /* ---------- Client Reviews Gallery & Zoomable Lightbox ---------- */
