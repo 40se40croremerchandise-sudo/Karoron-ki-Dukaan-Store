@@ -551,51 +551,68 @@ function go() {
   else renderHome();
 }
 
-/* ---------- HOME (Spiritual Journey & Product Connection) ---------- */
+/* ---------- HOME (Anjana Reetoria Biography & Collections) ---------- */
 function renderHome() {
   app.innerHTML = `
     <section class="hero">
       <div class="wrap hero-in">
         <div>
-          <span class="eyebrow">SPIRITUAL MENTOR · AUTHOR · ABUNDANCE GUIDE</span>
-          <h1>Anjanaa Reetoria’s <em>spiritual journey</em> — lived in everyday rituals.</h1>
+          <span class="eyebrow">AUTHOR · LIFE COACH · SPIRITUAL &amp; ABUNDANCE MENTOR</span>
+          <h1>Anjana Reetoria — <em>storytelling, mindset</em>, and conscious abundance.</h1>
           <p class="lead">
-            Through more than a decade of Sadhana, Satsang, and mindful mentorship, Anjanaa Reetoria’s spiritual path shaped every consecrated creation at Karoron ki Dukaan—turning simple daily habits into quiet reminders of gratitude, clarity, and abundance.
+            Anjana Reetoria is an author, life coach, spiritual mentor, and abundance-focused educator whose journey brings together storytelling, media, personal transformation, and financial mindset—from her roots in Gwalior to Mumbai and Indore.
           </p>
           <div class="hero-cta">
             <a class="btn btn-gold" href="#/about">Read Full Story &rarr;</a>
           </div>
         </div>
         <div class="hero-card">
-          <img src="${IMG('anjana-portrait.jpg')}" alt="Anjanaa Reetoria — Spiritual Mentor &amp; Founder">
+          <img src="${IMG('anjana-portrait.jpg')}" alt="Anjana Reetoria — Author, Life Coach &amp; Spiritual Mentor">
           <div class="hero-caption">
-            <span><strong>Anjanaa Reetoria</strong> · Founder, Karoron ki Dukaan</span>
-            <span>Spiritual Mentor</span>
+            <span><strong>Anjana Reetoria</strong> · Founder, Karoron ki Dukaan</span>
+            <span>Author &amp; Mentor</span>
           </div>
         </div>
       </div>
     </section>
 
     <section class="block">
-      <div class="wrap about-grid">
-        <img src="${IMG('anjana-stage.jpg')}" alt="Anjanaa Reetoria sharing spiritual wisdom" style="object-position:top center">
-        <div>
-          <span class="eyebrow">HER SPIRITUAL JOURNEY</span>
-          <h2>“Every sacred object is a quiet reminder to return to gratitude and intention.”</h2>
-          <p>
-            Anjanaa Reetoria’s spiritual journey grew out of years of personal sadhana, Sanatan contemplation, and guiding thousands through <em>365 Days Sankalpit Satsang</em>, meditation, and live spiritual retreats.
-          </p>
-          <p>
-            Along that path, she saw that lasting transformation does not happen in isolation—it happens in how we begin our mornings, purify our living spaces, honor our work, and treat the wealth that flows through our hands.
-          </p>
-          <p>
-            <strong>Karoron ki Dukaan</strong> was born directly from those practices: translating daily spiritual discipline into consecrated objects, pure fragrances, ritual water &amp; tilak, and printed books that fit naturally into your home and routine.
-          </p>
-          <div class="bio-tags">
-            <span class="bio-tag">Daily Sadhana &amp; Sankalp</span>
-            <span class="bio-tag">365 Days Satsang</span>
-            <span class="bio-tag">Consecrated Essentials</span>
-            <span class="bio-tag">Dharma-Centered Abundance</span>
+      <div class="wrap">
+        <div class="about-grid">
+          <img src="${IMG('anjana-stage.jpg')}" alt="Anjana Reetoria — Television, Authorship &amp; Mentorship Journey" style="object-position:top center">
+          <div>
+            <span class="eyebrow">ABOUT ANJANA REETORIA · GWALIOR · MUMBAI · INDORE</span>
+            <h2>“Meaningful change begins with the way a person thinks, chooses and acts.”</h2>
+            <p>
+              Anjana Reetoria built her professional foundation across nearly two decades in the television and media industry—working in creative leadership, production, and content direction, including associations with <strong>MX Player</strong> and the <strong>Times Group</strong> as a creative consultant. That storytelling background shaped how she communicates ideas about mindset, money, and personal growth.
+            </p>
+            <p>
+              A defining chapter began with her book <em><strong>40 se 40 Crore: Lockdown ke woh 40 din</strong></em>, sharing her personal journey of starting anew in Mumbai as a single parent and shifting her relationship with money and opportunity—followed by <em><strong>Karodon Ki Baatein: My Million Dollar Advice</strong></em> on beliefs, action, and abundance.
+            </p>
+            <p>
+              Beyond books, her work as a life coach, spiritual mentor, and abundance coach integrates discipline, leadership, and conscious daily habits over shortcuts—alongside community service such as starting the <strong>Happiness Centre in Indore</strong> for senior citizens and supporting students and families.
+            </p>
+            <p>
+              <strong>Karoron ki Dukaan</strong> reflects this wider vision: bringing together prosperity-oriented essentials, books, spiritual education, and practical guidance in one purposeful space.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:34px">
+          <div class="phil-card">
+            <div class="phil-num">01 · AUTHOR</div>
+            <h3>Author</h3>
+            <p>Books on mindset, money and abundance — including <em>40 se 40 Crore</em> and <em>Karodon Ki Baatein</em>.</p>
+          </div>
+          <div class="phil-card">
+            <div class="phil-num">02 · MENTOR</div>
+            <h3>Mentor</h3>
+            <p>Personal growth, conscious discipline, leadership and spiritual guidance through coaching and webinars.</p>
+          </div>
+          <div class="phil-card">
+            <div class="phil-num">03 · COMMUNITY &amp; STORE</div>
+            <h3>Karoron ki Dukaan</h3>
+            <p>Prosperity essentials, books, spiritual education and community initiatives including the Indore Happiness Centre.</p>
           </div>
         </div>
       </div>
