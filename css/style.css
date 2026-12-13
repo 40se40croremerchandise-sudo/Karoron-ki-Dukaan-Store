@@ -33,6 +33,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 body {
@@ -41,6 +42,8 @@ body {
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 img {
@@ -2026,26 +2029,36 @@ footer.site {
 }
 
 @media (max-width: 860px) {
-  .hero-in, .detail, .contact-grid, .about-grid, .spotlight, .promise-box, .chronicle-grid, .note-desk {
-    grid-template-columns: 1fr;
+  .nav {
+    padding: 12px 16px;
+    gap: 10px;
   }
-  .detail .big {
-    position: static;
+  .brand {
+    min-width: 0;
+    flex: 1;
+    gap: 10px;
   }
-  .grid, .grid-3, .testi-grid, .work-grid, .rv-track, .rv-track.rv-all {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .brand strong {
+    font-size: 1.05rem;
+    letter-spacing: 0.04em;
+    white-space: normal;
   }
-  .trust {
-    grid-template-columns: repeat(2, 1fr);
+  .brand small {
+    font-size: 0.54rem;
+    letter-spacing: 0.1em;
+    white-space: normal;
   }
-  .foot-grid {
-    grid-template-columns: 1fr 1fr;
+  .nav-actions {
+    order: 2;
+    flex-shrink: 0;
   }
   .menu-toggle {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    margin-left: auto;
+    margin-left: 0;
+    order: 3;
+    flex-shrink: 0;
   }
   nav.links {
     display: none;
@@ -2055,7 +2068,7 @@ footer.site {
     right: 0;
     background: var(--bg);
     flex-direction: column;
-    padding: 12px 20px 18px;
+    padding: 12px 16px 18px;
     border-bottom: 1px solid var(--line);
     box-shadow: var(--shadow);
   }
@@ -2065,21 +2078,215 @@ footer.site {
   nav.links a {
     width: 100%;
   }
+
+  .hero {
+    padding: 40px 0 46px;
+  }
+  .hero-in {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 6.2vw, 2.8rem);
+  }
+  .hero-card {
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  section.block {
+    padding: 44px 0;
+  }
+  .sec-top {
+    margin-bottom: 24px;
+  }
+  .detail, .contact-grid, .about-grid, .spotlight, .promise-box, .chronicle-grid, .note-desk {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .detail .big {
+    position: static;
+  }
+  .spotlight-media img {
+    min-height: 240px;
+    aspect-ratio: 4 / 3;
+  }
+  .spotlight-panel {
+    padding: 28px 24px;
+  }
+  .story-hero {
+    padding: 48px 0;
+  }
+  .grid, .grid-3, .testi-grid, .work-grid, .rv-track, .rv-track.rv-all {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .trust {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .foot-grid {
+    grid-template-columns: 1fr 1fr;
+    padding: 44px 18px 32px;
+    gap: 28px;
+  }
 }
 
 @media (max-width: 560px) {
-  .grid, .grid-3, .grid-2, .testi-grid, .phil-grid, .foot-grid, .form-2col, .work-grid, .rv-track, .rv-track.rv-all {
-    grid-template-columns: 1fr;
+  .wrap {
+    padding: 0 16px;
   }
-  .rv-stage {
-    padding: 16px 14px;
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    font-size: 1.15rem;
   }
-  .rv-nav {
-    width: 38px;
-    height: 38px;
-    font-size: 1.4rem;
+  .brand strong {
+    font-size: 0.96rem;
+  }
+  .brand small {
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+  }
+  .cart-btn {
+    padding: 8px 12px;
+    gap: 6px;
   }
   .cart-lbl {
     display: none;
+  }
+  .menu-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .hero {
+    padding: 32px 0 38px;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 7.5vw, 2.3rem);
+    margin-bottom: 14px;
+  }
+  .hero p.lead {
+    font-size: 0.94rem;
+  }
+  .hero-cta {
+    margin-top: 20px;
+  }
+  .hero-cta .btn {
+    width: 100%;
+  }
+  .hero-card {
+    padding: 10px;
+    border-radius: 18px;
+  }
+  .hero-caption {
+    font-size: 0.78rem;
+    padding: 10px 4px 2px;
+  }
+
+  .spotlight-panel, .note-desk, .promise-box, .form-card, .chron-card {
+    padding: 22px 18px;
+    border-radius: 18px;
+  }
+  .check-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .note-quote-panel {
+    padding: 20px 16px;
+  }
+  .note-quote-panel blockquote {
+    font-size: 1.45rem;
+  }
+
+  .shop-header {
+    padding: 30px 0 24px;
+  }
+  .shop-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .search-box {
+    min-width: 0;
+    width: 100%;
+  }
+  .sort-wrap {
+    justify-content: space-between;
+  }
+  .buy-row .btn {
+    width: 100%;
+    min-width: 0 !important;
+  }
+
+  .grid, .grid-3, .grid-2, .testi-grid, .phil-grid, .foot-grid, .form-2col, .work-grid, .rv-track, .rv-track.rv-all {
+    grid-template-columns: 1fr;
+  }
+
+  .rv-bar {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .rv-counter {
+    font-size: 0.78rem;
+  }
+  .rv-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .rv-btn {
+    height: 32px;
+    min-width: 32px;
+    font-size: 0.92rem;
+  }
+  .rv-stage {
+    padding: 14px 12px;
+  }
+  .rv-stage img {
+    max-height: calc(100vh - 175px);
+    max-width: 100%;
+  }
+  .rv-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 1.35rem;
+  }
+  .rv-prev {
+    left: 8px;
+  }
+  .rv-next {
+    right: 8px;
+  }
+
+  .drawer {
+    width: 100vw;
+  }
+  .citem {
+    grid-template-columns: 56px 1fr auto;
+    gap: 10px;
+    padding: 10px;
+  }
+  .citem img, .citem-thumb {
+    width: 56px;
+    height: 56px;
+  }
+  .modal .box {
+    padding: 24px 18px;
+  }
+  footer.site {
+    margin-top: 44px;
+  }
+  .foot-grid {
+    padding: 36px 16px 26px;
+    gap: 24px;
+  }
+  .foot-bottom {
+    padding: 16px;
+    flex-direction: column;
+    text-align: center;
+  }
+  .circle-form button {
+    flex-shrink: 0;
   }
 }
