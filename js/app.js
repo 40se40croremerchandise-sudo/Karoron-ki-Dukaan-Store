@@ -496,17 +496,17 @@ function cardHTML(p) {
   return `
     <article class="card">
       <div class="ph" onclick="location.hash='#/product/${p.id}'">
-        <span class="badge ${p.badgeTone === 'gold' ? 'gold' : ''}">${p.badge}</span>
+        ${p.badge ? `<span class="badge ${p.badgeTone === 'gold' ? 'gold' : ''}">${esc(p.badge)}</span>` : ''}
         ${renderVisual(p)}
       </div>
       <div class="body">
         <div class="rating-line">
           <span class="star">★</span>
-          <strong>${p.rating.toFixed(1)}</strong>
-          <span>· ${p.reviews} reviews</span>
+          <strong>${Number(p.rating || 5).toFixed(1)}</strong>
+          <span>· ${p.reviews || 0} reviews</span>
         </div>
-        <h3 onclick="location.hash='#/product/${p.id}'">${p.name}</h3>
-        <p class="tagline">${p.tagline}</p>
+        <h3 onclick="location.hash='#/product/${p.id}'">${esc(p.name)}</h3>
+        <p class="tagline">${esc(p.tagline || '')}</p>
         <div class="card-foot">
           <div class="price-wrap">
             <span class="price">${inr(p.price)}</span>
@@ -529,7 +529,8 @@ function setShopCat(cat) {
 }
 
 function go() {
-  const hash = location.hash || '#/home';
+  const pathClean = location.pathname.replace(/\/+$/, '');
+  const hash = location.hash || (pathClean.endsWith('/admin') ? '#/admin' : '#/home');
   const parts = hash.split('/');
   const page = parts[1] || 'home';
   const arg = parts[2];
@@ -602,27 +603,18 @@ function renderHome() {
 
     <section class="block block-soft">
       <div class="wrap">
-        <div class="spotlight">
-          <div class="spotlight-media">
-            <img src="${IMG('wallet.jpg')}" alt="Karodon ki Dukaan Curated Collection">
+        <div class="sec-top">
+          <div>
+            <span class="eyebrow">KARORON KI DUKAAN · ALL ${PRODUCTS.length} PRODUCTS</span>
+            <h2>Explore the complete Shop collection.</h2>
+            <p>Swipe sideways to browse every consecrated essential, fragrance, ritual water, and printed book.</p>
           </div>
-          <div class="spotlight-panel">
-            <span class="eyebrow">KARORON KI DUKAAN · THE COLLECTION</span>
-            <h2>Explore all ${PRODUCTS.length} curated prosperity essentials &amp; books.</h2>
-            <p>
-              Discover the flagship Karodon Ka Wallet, Karodon Ka Dollar, sacred fragrances, ritual water &amp; tilak, and printed books—crafted to keep your spiritual alignment present every day.
-            </p>
-            <div class="check-grid">
-              <div>Consecrated Wallets &amp; Tokens</div>
-              <div>Pure Botanical Fragrances</div>
-              <div>Physical Printed Books</div>
-              <div>Ritual Water &amp; Victory Tilak</div>
-            </div>
-            <div style="display:flex;gap:12px;flex-wrap:wrap">
-              <a class="btn btn-gold" href="#/products">Open Full Shop &rarr;</a>
-              <a class="btn btn-ghost" href="#/contact">Contact Concierge</a>
-            </div>
+          <div class="rv-toolbar">
+            <a class="btn btn-outline" href="#/products">Open Full Shop &rarr;</a>
           </div>
+        </div>
+        <div class="prod-rail" id="homeProdRail" aria-label="Scrollable Shop products">
+          ${PRODUCTS.map(cardHTML).join('')}
         </div>
       </div>
     </section>
@@ -633,19 +625,14 @@ function renderHome() {
           <div>
             <span class="eyebrow">ACCOMPLISHMENT SAGAS</span>
             <h2>Success Stories &amp; Clients’ Positive Feedback.</h2>
-            <p>Real client screenshots and messages from our community. Click any review card to open and zoom in clearly.</p>
+            <p>Swipe sideways or tap any review card to open and zoom in clearly.</p>
           </div>
           <div class="rv-toolbar">
             <button class="btn btn-outline" id="rvToggleAll" onclick="toggleReviewGrid()">View All ${REVIEWS.length}</button>
           </div>
         </div>
         <div class="rv-wrap">
-          <div class="rv-track" id="rvTrack"></div>
-          <div class="rv-carousel-foot" id="rvCarouselFoot">
-            <button class="rv-arrow" onclick="shiftReviewPage(-1)" aria-label="Previous reviews">&lsaquo;</button>
-            <div class="rv-dots" id="rvDots"></div>
-            <button class="rv-arrow" onclick="shiftReviewPage(1)" aria-label="Next reviews">&rsaquo;</button>
-          </div>
+          <div class="rv-track" id="rvTrack" aria-label="Scrollable client reviews"></div>
         </div>
       </div>
     </section>
@@ -1013,7 +1000,9 @@ function joinCircle(e) {
   toast('Welcome to the Karoron ki Dukaan circle');
 }
 
-/* ---------- ADMIN PANEL (Full Catalog CRUD) ---------- */
+/* ---------- ADMIN PANEL (Full Catalog CRUD, Direct /admin Route) ---------- */
+const ADMIN_PASSWORD = ''; // Leave empty while password lock is disabled; set a non-numeric/custom password here later when ready.
+let adminUnlocked = !ADMIN_PASSWORD;
 let adminEditId = null;
 let adminQuery = '';
 let adminDraftImg = '';
@@ -1187,7 +1176,41 @@ function drawAdminList() {
     : '<p style="text-align:center;color:var(--muted);padding:28px 0">No matching products found.</p>';
 }
 
+function unlockAdmin(e) {
+  e.preventDefault();
+  const input = document.getElementById('adminPassInput');
+  if (!input) return;
+  if (input.value === ADMIN_PASSWORD) {
+    adminUnlocked = true;
+    renderAdmin();
+  } else {
+    toast('Incorrect password');
+  }
+}
+
 function renderAdmin() {
+  if (ADMIN_PASSWORD && !adminUnlocked) {
+    app.innerHTML = `
+      <section class="shop-header">
+        <div class="wrap" style="max-width:460px">
+          <div class="form-card">
+            <span class="eyebrow">RESTRICTED ACCESS</span>
+            <h1 style="font-size:1.7rem;margin-bottom:8px">Admin Access</h1>
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px">Enter your admin password to manage Shop products.</p>
+            <form onsubmit="unlockAdmin(event)">
+              <div class="field">
+                <label for="adminPassInput">Password</label>
+                <input id="adminPassInput" type="password" autocomplete="current-password" placeholder="Enter password" required>
+              </div>
+              <button type="submit" class="btn btn-teal btn-full">Unlock Admin Studio</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    `;
+    return;
+  }
+
   app.innerHTML = `
     <section class="shop-header">
       <div class="wrap">
@@ -1403,21 +1426,11 @@ function rvPerPage() {
 
 function renderReviewGallery() {
   const track = document.getElementById('rvTrack');
-  const foot = document.getElementById('rvCarouselFoot');
-  const dotsEl = document.getElementById('rvDots');
   const toggleBtn = document.getElementById('rvToggleAll');
   if (!track) return;
 
-  const perPage = rvPerPage();
-  const pageCount = Math.ceil(REVIEWS.length / perPage);
-  if (rvPage >= pageCount) rvPage = 0;
-
-  const visible = rvShowAll
-    ? REVIEWS
-    : REVIEWS.slice(rvPage * perPage, rvPage * perPage + perPage);
-
   track.classList.toggle('rv-all', rvShowAll);
-  track.innerHTML = visible.map(r => `
+  track.innerHTML = REVIEWS.map(r => `
     <div class="rv-card" onclick="openReviewModal(${r.id - 1})" role="button" tabindex="0" aria-label="Open ${r.alt} to zoom" onkeydown="if(event.key==='Enter'||event.key===' ')openReviewModal(${r.id - 1})">
       <img src="${r.src}" alt="${r.alt}" loading="lazy">
       <span class="rv-zoom-pill">🔍 Click to zoom</span>
@@ -1425,29 +1438,8 @@ function renderReviewGallery() {
   `).join('');
 
   if (toggleBtn) {
-    toggleBtn.textContent = rvShowAll ? 'Show Carousel' : `View All ${REVIEWS.length}`;
+    toggleBtn.textContent = rvShowAll ? 'Horizontal Scroll' : `View All ${REVIEWS.length}`;
   }
-
-  if (foot) {
-    foot.style.display = rvShowAll ? 'none' : 'flex';
-  }
-
-  if (dotsEl && !rvShowAll) {
-    dotsEl.innerHTML = Array.from({ length: pageCount }, (_, idx) => `
-      <button class="rv-dot ${idx === rvPage ? 'active' : ''}" onclick="goReviewPage(${idx})" aria-label="Go to review slide ${idx + 1}"></button>
-    `).join('');
-  }
-}
-
-function shiftReviewPage(delta) {
-  const pageCount = Math.ceil(REVIEWS.length / rvPerPage());
-  rvPage = (rvPage + delta + pageCount) % pageCount;
-  renderReviewGallery();
-}
-
-function goReviewPage(idx) {
-  rvPage = idx;
-  renderReviewGallery();
 }
 
 function toggleReviewGrid() {
