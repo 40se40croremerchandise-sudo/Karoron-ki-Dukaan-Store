@@ -110,6 +110,26 @@ const DEFAULT_PRODUCTS = [
 
   // ===== SACRED FRAGRANCES =====
   {
+    id: 'shivshakti-dhoopbatti-tulsi',
+    name: 'ShivShakti Dhoopbatti – Tulsi',
+    cat: 'fragrances',
+    badge: 'NEW ARRIVAL',
+    badgeTone: 'teal',
+    price: 300,
+    mrp: null,
+    rating: 5.0,
+    reviews: 0,
+    img: IMG('shivshakti-dhoopbatti-tulsi.jpg'),
+    tagline: 'Divine Tulsi Fragrance for Daily Pooja & Positive Vibes (Per Box)',
+    desc: 'Bring divine fragrance and positive vibes to your home with ShivShakti Dhoopbatti – Tulsi. Let the divine fragrance of Tulsi create a peaceful, positive, and devotional atmosphere in your home and spiritual space. Price: ₹300 per box. To order, contact 8433558905 or add to cart here.',
+    feats: [
+      'Premium Tulsi fragrance — ₹300 per box',
+      'Perfect for daily pooja and peaceful home ambience',
+      'Adds a divine, devotional touch to your spiritual space',
+      'Order support contact: 8433558905',
+    ],
+  },
+  {
     id: 'khushboo',
     name: 'Karodon Ki Khushboo',
     cat: 'fragrances',
@@ -268,15 +288,29 @@ const DEFAULT_PRODUCTS = [
 ];
 
 const PRODUCTS_KEY = 'kkd_products_v1';
+const CATALOG_SYNC_KEY = 'kkd_catalog_sync_20261219';
 
 function loadProducts() {
   try {
     const raw = localStorage.getItem(PRODUCTS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length) return parsed;
+      if (Array.isArray(parsed) && parsed.length) {
+        if (!localStorage.getItem(CATALOG_SYNC_KEY)) {
+          const existingIds = new Set(parsed.map(item => item.id));
+          const additions = DEFAULT_PRODUCTS
+            .filter(item => !existingIds.has(item.id))
+            .map(p => ({ ...p, feats: Array.isArray(p.feats) ? [...p.feats] : [] }));
+          const merged = additions.length ? [...parsed, ...additions] : parsed;
+          localStorage.setItem(CATALOG_SYNC_KEY, '1');
+          if (additions.length) localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
+          return merged;
+        }
+        return parsed;
+      }
     }
   } catch {}
+  localStorage.setItem(CATALOG_SYNC_KEY, '1');
   return DEFAULT_PRODUCTS.map(p => ({ ...p, feats: Array.isArray(p.feats) ? [...p.feats] : [] }));
 }
 
