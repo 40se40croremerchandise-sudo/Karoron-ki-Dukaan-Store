@@ -287,9 +287,95 @@ const DEFAULT_PRODUCTS = [
 ];
 
 const PRODUCTS_KEY = 'kkd_products_v1';
-const CATALOG_SYNC_KEY = 'kkd_catalog_sync_20261219_2';
+const ORDERS_KEY = 'kkd_orders_v1';
+const INTEGRATIONS_KEY = 'kkd_integrations_v1';
+const CATALOG_SYNC_KEY = 'kkd_catalog_sync_20261219_3';
+
+const DEFAULT_INTEGRATIONS = {
+  razorpayKeyId: '',          // Paste Razorpay Live Key ID (e.g. rzp_live_...)
+  whatsappMerchant: '919755365523', // Store WhatsApp number for order alerts
+  whatsappWebhookUrl: '',     // Paste WhatsApp Business API webhook URL (AiSensy / Interakt / Cloud API)
+  metaPixelId: '',            // Paste Meta Pixel ID
+  gaMeasurementId: '',        // Paste GA4 Measurement ID (e.g. G-XXXXXXXXXX)
+};
+
+function loadIntegrations() {
+  try {
+    const raw = localStorage.getItem(INTEGRATIONS_KEY);
+    if (raw) return { ...DEFAULT_INTEGRATIONS, ...JSON.parse(raw) };
+  } catch {}
+  return { ...DEFAULT_INTEGRATIONS };
+}
+
+let INTEGRATIONS = loadIntegrations();
+let sessionAnalyticsEvents = [];
+let trackersBooted = { meta: false, ga: false };
+
+function initTrackers() {
+  if (INTEGRATIONS.metaPixelId && !trackersBooted.meta) {
+    trackersBooted.meta = true;
+    !(function (f, b, e, v, n, t, s) {
+      if (f.fbq) return;
+      n = f.fbq = function () {
+        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+      };
+      if (!f._fbq) f._fbq = n;
+      n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
+      t = b.createElement(e); t.async = !0; t.src = v;
+      s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
+    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+    window.fbq('init', INTEGRATIONS.metaPixelId);
+  }
+  if (INTEGRATIONS.gaMeasurementId && !trackersBooted.ga) {
+    trackersBooted.ga = true;
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(INTEGRATIONS.gaMeasurementId)}`;
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', INTEGRATIONS.gaMeasurementId);
+  }
+}
+
+function trackEvent(eventName, params = {}) {
+  initTrackers();
+  sessionAnalyticsEvents.unshift({
+    event: eventName,
+    params,
+    at: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+  });
+  if (sessionAnalyticsEvents.length > 30) sessionAnalyticsEvents.length = 30;
+
+  if (typeof window.fbq === 'function' && INTEGRATIONS.metaPixelId) {
+    window.fbq('track', eventName, params);
+  }
+  const gaMap = {
+    PageView: 'page_view',
+    ViewContent: 'view_item',
+    AddToCart: 'add_to_cart',
+    InitiateCheckout: 'begin_checkout',
+    Purchase: 'purchase',
+  };
+  if (typeof window.gtag === 'function' && INTEGRATIONS.gaMeasurementId) {
+    window.gtag('event', gaMap[eventName] || eventName, params);
+  }
+}
+
+function stockInfo(p) {
+  const code = (p && p.stock) || 'in_stock';
+  if (code === 'out_of_stock') return { code, label: 'Out of Stock', cls: 'stock-out', available: false };
+  if (code === 'low_stock') return { code, label: 'Low Stock', cls: 'stock-low', available: true };
+  return { code: 'in_stock', label: 'In Stock', cls: 'stock-in', available: true };
+}
 
 function loadProducts() {
+  const normalize = p => ({
+    stock: 'in_stock',
+    ...p,
+    feats: Array.isArray(p.feats) ? [...p.feats] : [],
+  });
   try {
     const raw = localStorage.getItem(PRODUCTS_KEY);
     if (raw) {
@@ -303,30 +389,42 @@ function loadProducts() {
           const synced = parsed.map(item => {
             if (updatedIds.has(item.id) && defaultMap.has(item.id)) {
               changed = true;
-              const fresh = defaultMap.get(item.id);
-              return { ...fresh, feats: Array.isArray(fresh.feats) ? [...fresh.feats] : [] };
+              return normalize(defaultMap.get(item.id));
             }
+            if (!item.stock) { changed = true; return normalize(item); }
             return item;
           });
           const additions = DEFAULT_PRODUCTS
             .filter(item => !existingIds.has(item.id))
-            .map(p => ({ ...p, feats: Array.isArray(p.feats) ? [...p.feats] : [] }));
+            .map(normalize);
           if (additions.length) changed = true;
           const merged = additions.length ? [...synced, ...additions] : synced;
           localStorage.setItem(CATALOG_SYNC_KEY, '1');
           if (changed) localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
           return merged;
         }
-        return parsed;
+        return parsed.map(item => item.stock ? item : normalize(item));
       }
     }
   } catch {}
   localStorage.setItem(CATALOG_SYNC_KEY, '1');
-  return DEFAULT_PRODUCTS.map(p => ({ ...p, feats: Array.isArray(p.feats) ? [...p.feats] : [] }));
+  return DEFAULT_PRODUCTS.map(normalize);
 }
 
 function saveProducts() {
   localStorage.setItem(PRODUCTS_KEY, JSON.stringify(PRODUCTS));
+}
+
+function loadOrders() {
+  try {
+    const raw = localStorage.getItem(ORDERS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch { return []; }
+}
+
+function saveOrders(list) {
+  localStorage.setItem(ORDERS_KEY, JSON.stringify(list));
 }
 
 let PRODUCTS = loadProducts();
@@ -363,11 +461,25 @@ function toast(msg, withCart = false) {
 
 /* ---------- Cart Logic ---------- */
 function addToCart(id, qty = 1) {
+  const p = byId(id);
+  if (!p) return;
+  if (!stockInfo(p).available) {
+    toast(`${p.name} is currently out of stock`);
+    return;
+  }
   const c = store.cart;
   c[id] = (c[id] || 0) + qty;
   store.cart = c;
   updateCartUI();
-  toast('Added to your ritual shelf', true);
+  trackEvent('AddToCart', {
+    content_ids: [p.id],
+    content_name: p.name,
+    content_type: 'product',
+    value: p.price * qty,
+    currency: 'INR',
+    quantity: qty,
+  });
+  toast('Added to your cart', true);
 }
 
 function chQty(id, delta) {
@@ -465,25 +577,88 @@ function closeCart() {
   document.getElementById('overlay').classList.remove('open');
 }
 
+function buildWhatsAppOrderUrl(order, targetPhone) {
+  const digits = String(targetPhone || INTEGRATIONS.whatsappMerchant || '919755365523').replace(/\D/g, '');
+  const phone = digits.length === 10 ? '91' + digits : digits;
+  const itemLines = (order.items || []).map(it => `- ${it.name} x ${it.qty} (${inr(it.price * it.qty)})`).join('\n');
+  const text = [
+    `*Karoron ki Dukaan — Order Confirmation*`,
+    `Order ID: ${order.id}`,
+    `Customer: ${order.customer.name}`,
+    `Phone: ${order.customer.phone}`,
+    `Delivery: ${order.customer.address}, ${order.customer.city}, ${order.customer.state} - ${order.customer.pin}`,
+    ``,
+    `*Items:*`,
+    itemLines,
+    ``,
+    `*Total:* ${inr(order.total)}`,
+    `*Payment:* ${order.paymentLabel} (${order.paymentStatus})`,
+    `*Status:* ${order.status}`,
+  ].join('\n');
+  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+}
+
 function checkout() {
   if (!cartCount()) {
     toast('Please add at least one item to your cart');
     return;
   }
+  const totalAmount = cartTotal();
+  trackEvent('InitiateCheckout', {
+    value: totalAmount,
+    currency: 'INR',
+    num_items: cartCount(),
+  });
   closeCart();
+  const rzpReady = Boolean(INTEGRATIONS.razorpayKeyId);
   document.getElementById('orderBox').innerHTML = `
     <button class="modal-close" onclick="closeOrderModal()" aria-label="Close">✕</button>
-    <h3>Leave your details</h3>
-    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:20px">No online payment here. We will confirm availability and delivery with you directly.</p>
-    <div class="field"><label>Full name</label><input id="ckName" placeholder="Your full name"></div>
-    <div class="field"><label>Email address</label><input id="ckEmail" type="email" placeholder="you@example.com"></div>
-    <div class="field"><label>Phone number</label><input id="ckPhone" placeholder="+91 98765 43210"></div>
-    <div class="field"><label>Delivery address</label><textarea id="ckAddr" rows="3" placeholder="House/flat, street, city, PIN code"></textarea></div>
-    <div class="totrow" style="margin:16px 0 18px;padding-top:12px;border-top:1px solid var(--line)">
-      <span>Order Subtotal</span>
-      <span>${inr(cartTotal())}</span>
+    <h3>Secure Checkout</h3>
+    <p style="font-size:0.86rem;color:var(--muted);margin-bottom:18px">Enter your delivery details and choose your preferred payment mode.</p>
+
+    <div class="field"><label for="ckName">Full Name *</label><input id="ckName" placeholder="Your full name"></div>
+    <div class="form-2col">
+      <div class="field"><label for="ckPhone">WhatsApp / Mobile Number *</label><input id="ckPhone" type="tel" placeholder="+91 98765 43210"></div>
+      <div class="field"><label for="ckEmail">Email Address</label><input id="ckEmail" type="email" placeholder="you@example.com"></div>
     </div>
-    <button class="btn btn-teal btn-full" onclick="placeOrder()">Place order intention &rarr;</button>`;
+    <div class="field"><label for="ckAddr">Delivery Address *</label><textarea id="ckAddr" rows="2" placeholder="House/flat no., street, landmark"></textarea></div>
+    <div class="form-2col">
+      <div class="field"><label for="ckCity">City *</label><input id="ckCity" placeholder="e.g. Indore"></div>
+      <div class="field"><label for="ckState">State *</label><input id="ckState" placeholder="e.g. Madhya Pradesh"></div>
+    </div>
+    <div class="form-2col">
+      <div class="field"><label for="ckPin">PIN Code *</label><input id="ckPin" maxlength="6" placeholder="6-digit PIN"></div>
+      <div class="field"><label for="ckNote">Delivery Note (optional)</label><input id="ckNote" placeholder="Landmark / preferred time"></div>
+    </div>
+
+    <div class="field">
+      <label>Payment Method *</label>
+      <div class="pay-options">
+        <label class="pay-opt">
+          <input type="radio" name="ckPay" value="online" ${rzpReady ? 'checked' : ''}>
+          <div>
+            <strong>Online Payment — UPI / Cards / NetBanking</strong>
+            <small>${rzpReady ? 'Instant Razorpay checkout popup upon confirmation.' : 'Order submits cleanly with UPI / Razorpay verification link via WhatsApp (Razorpay Key ID awaited).'}</small>
+          </div>
+        </label>
+        <label class="pay-opt">
+          <input type="radio" name="ckPay" value="cod" ${rzpReady ? '' : 'checked'}>
+          <div>
+            <strong>Cash on Delivery (COD) / Concierge Confirm</strong>
+            <small>Order confirmation via WhatsApp before dispatch.</small>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="totrow" style="margin:12px 0 10px;padding-top:12px;border-top:1px solid var(--line)">
+      <span>Order Total (${cartCount()} ${cartCount() === 1 ? 'item' : 'items'})</span>
+      <span>${inr(totalAmount)}</span>
+    </div>
+    <p style="font-size:0.74rem;color:var(--muted);margin-bottom:14px">
+      By placing this order, you agree to our <a href="#/policy/shipping" onclick="closeOrderModal()" style="color:var(--teal-700);text-decoration:underline">Shipping</a>, <a href="#/policy/refund" onclick="closeOrderModal()" style="color:var(--teal-700);text-decoration:underline">Refund</a> &amp; <a href="#/policy/privacy" onclick="closeOrderModal()" style="color:var(--teal-700);text-decoration:underline">Privacy Policies</a>.
+    </p>
+    <button type="button" class="btn btn-teal btn-full" id="ckSubmitBtn" onclick="placeOrder()">Complete Order &rarr;</button>`;
   document.getElementById('orderModal').classList.add('open');
 }
 
@@ -491,37 +666,134 @@ function closeOrderModal() {
   document.getElementById('orderModal').classList.remove('open');
 }
 
+function finalizeOrder(draft, paymentId = '') {
+  const oid = draft.id;
+  const orderRecord = {
+    id: oid,
+    createdAt: new Date().toISOString(),
+    customer: draft.customer,
+    items: draft.items,
+    total: draft.total,
+    paymentMode: draft.paymentMode,
+    paymentLabel: draft.paymentMode === 'online' ? 'Online (UPI / Card / NetBanking)' : 'Cash on Delivery (COD)',
+    paymentStatus: paymentId ? 'Paid' : (draft.paymentMode === 'online' ? 'Awaiting Online Payment' : 'COD'),
+    paymentId: paymentId || '',
+    status: paymentId ? 'Confirmed' : 'Pending',
+  };
+
+  const orders = loadOrders();
+  orders.unshift(orderRecord);
+  saveOrders(orders);
+
+  if (INTEGRATIONS.whatsappWebhookUrl) {
+    fetch(INTEGRATIONS.whatsappWebhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(orderRecord),
+    }).catch(() => {});
+  }
+
+  trackEvent('Purchase', {
+    transaction_id: oid,
+    value: draft.total,
+    currency: 'INR',
+    num_items: draft.items.reduce((s, it) => s + it.qty, 0),
+  });
+
+  store.cart = {};
+  updateCartUI();
+
+  const itemSummary = draft.items.map(it => `${esc(it.name)} × ${it.qty}`).join(', ');
+  const waHref = buildWhatsAppOrderUrl(orderRecord, INTEGRATIONS.whatsappMerchant);
+
+  document.getElementById('orderBox').innerHTML = `
+    <button class="modal-close" onclick="closeOrderModal()" aria-label="Close">✕</button>
+    <div class="ok-ic">✓</div>
+    <h3 style="text-align:center">Thank you, ${esc(draft.customer.name)}</h3>
+    <p style="text-align:center;color:var(--muted);font-size:0.9rem;margin-bottom:16px">Your order has been recorded in Karoron ki Dukaan.</p>
+    <div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:0.85rem;display:grid;gap:7px">
+      <div><strong>Order ID:</strong> ${esc(oid)}</div>
+      <div><strong>Items:</strong> ${itemSummary}</div>
+      <div><strong>Total:</strong> ${inr(draft.total)}</div>
+      <div><strong>Payment:</strong> ${esc(orderRecord.paymentLabel)} · <strong>${esc(orderRecord.paymentStatus)}</strong>${paymentId ? ` (${esc(paymentId)})` : ''}</div>
+      <div><strong>Contact:</strong> ${esc(draft.customer.phone)}${draft.customer.email ? ' · ' + esc(draft.customer.email) : ''}</div>
+      <div><strong>Shipping Address:</strong> ${esc(draft.customer.address)}, ${esc(draft.customer.city)}, ${esc(draft.customer.state)} - ${esc(draft.customer.pin)}</div>
+    </div>
+    <a class="btn btn-wa btn-full" style="margin-top:14px" href="${waHref}" target="_blank" rel="noopener">Send Confirmation on WhatsApp &rarr;</a>
+    <button class="btn btn-gold btn-full" style="margin-top:10px" onclick="closeOrderModal();location.hash='#/products'">Continue Shopping</button>`;
+}
+
+function loadRazorpayAndPay(draft) {
+  const startRzp = () => {
+    const rzp = new window.Razorpay({
+      key: INTEGRATIONS.razorpayKeyId,
+      amount: draft.total * 100,
+      currency: 'INR',
+      name: 'Karoron ki Dukaan',
+      description: `Order ${draft.id}`,
+      prefill: {
+        name: draft.customer.name,
+        email: draft.customer.email,
+        contact: draft.customer.phone,
+      },
+      theme: { color: '#074552' },
+      handler: res => finalizeOrder(draft, res.razorpay_payment_id || 'rzp_paid'),
+    });
+    rzp.open();
+  };
+  if (typeof window.Razorpay === 'function') { startRzp(); return; }
+  const s = document.createElement('script');
+  s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+  s.onload = startRzp;
+  s.onerror = () => {
+    toast('Razorpay unavailable — recording order for WhatsApp confirmation');
+    finalizeOrder(draft);
+  };
+  document.head.appendChild(s);
+}
+
 function placeOrder() {
   const name = document.getElementById('ckName').value.trim();
   const email = document.getElementById('ckEmail').value.trim();
   const phone = document.getElementById('ckPhone').value.trim();
-  const addr = document.getElementById('ckAddr').value.trim();
-  if (!name || !phone || !addr) {
-    toast('Please enter your name, phone number, and delivery address');
+  const address = document.getElementById('ckAddr').value.trim();
+  const city = document.getElementById('ckCity').value.trim();
+  const state = document.getElementById('ckState').value.trim();
+  const pin = document.getElementById('ckPin').value.trim();
+  const note = document.getElementById('ckNote').value.trim();
+  const payEl = document.querySelector('input[name="ckPay"]:checked');
+  const paymentMode = payEl ? payEl.value : 'cod';
+
+  if (!name || !phone || !address || !city || !state || !/^\d{6}$/.test(pin)) {
+    toast('Please fill Name, Mobile, Address, City, State, and valid 6-digit PIN');
     return;
   }
-  const oid = 'KKD-' + Date.now().toString().slice(-7);
+
   const items = Object.entries(store.cart)
     .filter(([id]) => byId(id))
-    .map(([id, q]) => `${byId(id).name} × ${q}`)
-    .join(', ');
-  const total = inr(cartTotal());
-  store.cart = {};
-  updateCartUI();
-  document.getElementById('orderBox').innerHTML = `
-    <button class="modal-close" onclick="closeOrderModal()" aria-label="Close">✕</button>
-    <div class="ok-ic">✓</div>
-    <h3 style="text-align:center">Thank you, ${name}</h3>
-    <p style="text-align:center;color:var(--muted);font-size:0.9rem;margin-bottom:18px">Your order request has been recorded.</p>
-    <div style="background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:0.86rem;display:grid;gap:8px">
-      <div><strong>Order Reference:</strong> ${oid}</div>
-      <div><strong>Items:</strong> ${items}</div>
-      <div><strong>Total:</strong> ${total}</div>
-      <div><strong>Contact:</strong> ${phone}${email ? ' · ' + email : ''}</div>
-      <div><strong>Delivery Address:</strong> ${addr}</div>
-      <div style="color:var(--muted);margin-top:4px">Our concierge desk will reach out within 24 hours to confirm dispatch.</div>
-    </div>
-    <button class="btn btn-gold btn-full" style="margin-top:18px" onclick="closeOrderModal();location.hash='#/products'">Continue Shopping</button>`;
+    .map(([id, qty]) => {
+      const p = byId(id);
+      return { id: p.id, name: p.name, qty, price: p.price };
+    });
+
+  if (!items.length) {
+    toast('Cart is empty');
+    return;
+  }
+
+  const draft = {
+    id: 'KKD-' + Date.now().toString().slice(-7),
+    customer: { name, email, phone, address, city, state, pin, note },
+    items,
+    total: cartTotal(),
+    paymentMode,
+  };
+
+  if (paymentMode === 'online' && INTEGRATIONS.razorpayKeyId) {
+    loadRazorpayAndPay(draft);
+  } else {
+    finalizeOrder(draft);
+  }
 }
 
 function renderVisual(p) {
@@ -538,6 +810,8 @@ function renderVisual(p) {
 
 /* ---------- Card Template (Matching Emergent Video) ---------- */
 function cardHTML(p) {
+  const st = stockInfo(p);
+  const ratingTxt = p.reviews > 0 ? `· ${p.reviews} reviews` : '· New Arrival';
   return `
     <article class="card">
       <div class="ph" onclick="location.hash='#/product/${p.id}'">
@@ -545,10 +819,13 @@ function cardHTML(p) {
         ${renderVisual(p)}
       </div>
       <div class="body">
-        <div class="rating-line">
-          <span class="star">★</span>
-          <strong>${Number(p.rating || 5).toFixed(1)}</strong>
-          <span>· ${p.reviews || 0} reviews</span>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div class="rating-line" style="margin:0">
+            <span class="star">★</span>
+            <strong>${Number(p.rating || 5).toFixed(1)}</strong>
+            <span>${ratingTxt}</span>
+          </div>
+          <span class="stock-pill ${st.cls}">${st.label}</span>
         </div>
         <h3 onclick="location.hash='#/product/${p.id}'">${esc(p.name)}</h3>
         <p class="tagline">${esc(p.tagline || '')}</p>
@@ -557,7 +834,7 @@ function cardHTML(p) {
             <span class="price">${inr(p.price)}</span>
             ${p.mrp ? `<span class="mrp">${inr(p.mrp)}</span>` : ''}
           </div>
-          <button class="add-pill" onclick="addToCart('${p.id}')">+ Add</button>
+          <button class="add-pill" onclick="addToCart('${p.id}')" ${st.available ? '' : 'disabled'}>${st.available ? '+ Add' : 'Sold Out'}</button>
         </div>
       </div>
     </article>`;
@@ -588,95 +865,112 @@ function go() {
   });
   document.getElementById('navLinks').classList.remove('open');
 
+  trackEvent('PageView', { page_path: hash });
+
   if (page === 'product' && arg) renderProduct(arg);
   else if (page === 'products') renderShop();
   else if (page === 'about') renderAbout();
   else if (page === 'contact') renderContact();
+  else if (page === 'policy') renderPolicy(arg || 'shipping');
   else if (page === 'admin') renderAdmin();
   else renderHome();
 }
 
-/* ---------- HOME (Anjana Reetoria Biography & Collections) ---------- */
+/* ---------- HOME (Product-First Premium Shopping Storefront) ---------- */
+let homeCatFilter = 'all';
+
+function setHomeCat(cat) {
+  homeCatFilter = cat;
+  document.querySelectorAll('#homeCatPills .pill').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.cat === cat);
+  });
+  const rail = document.getElementById('homeProdRail');
+  if (!rail) return;
+  const list = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
+  rail.innerHTML = list.length
+    ? list.map(cardHTML).join('')
+    : '<p style="color:var(--muted);padding:24px 0">No products in this category yet.</p>';
+  rail.scrollLeft = 0;
+}
+
 function renderHome() {
+  const heroItem = byId('hamper') || PRODUCTS[0];
+  const heroSt = heroItem ? stockInfo(heroItem) : { available: true };
+  const initialList = homeCatFilter === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === homeCatFilter);
+
   app.innerHTML = `
     <section class="hero">
       <div class="wrap hero-in">
         <div>
-          <span class="eyebrow">AUTHOR · LIFE COACH · SPIRITUAL &amp; ABUNDANCE MENTOR</span>
-          <h1>Anjana Reetoria — <em>storytelling, mindset</em>, and conscious abundance.</h1>
+          <span class="eyebrow">KARORON KI DUKAAN · SACRED PROSPERITY STORE</span>
+          <h1>Sacred prosperity essentials — <em>crafted for daily abundance.</em></h1>
           <p class="lead">
-            Anjana Reetoria is an author, life coach, spiritual mentor, and abundance-focused educator whose journey brings together storytelling, media, personal transformation, and financial mindset—from her roots in Gwalior to Mumbai and Indore.
+            Shop authentic consecrated wallets, pure botanical fragrances, ShivShakti Tulsi dhoopbatti, ritual water, and printed books—curated to bring intention, peace, and elegance into everyday life.
           </p>
           <div class="hero-cta">
-            <a class="btn btn-gold" href="#/about">Read Full Story &rarr;</a>
+            <a class="btn btn-gold" href="#/products">Shop Now &rarr;</a>
+            <button type="button" class="btn btn-ghost" onclick="document.getElementById('homeCollection').scrollIntoView({behavior:'smooth'})">Explore All ${PRODUCTS.length} Products</button>
           </div>
         </div>
-        <div class="hero-card">
-          <img src="${IMG('anjana-portrait.jpg')}" alt="Anjana Reetoria — Author, Life Coach &amp; Spiritual Mentor">
-          <div class="hero-caption">
-            <span><strong>Anjana Reetoria</strong> · Founder, Karoron ki Dukaan</span>
-            <span>Author &amp; Mentor</span>
+        ${heroItem ? `
+          <div class="hero-card">
+            <img src="${esc(heroItem.img)}" alt="${esc(heroItem.name)}" style="cursor:pointer" onclick="location.hash='#/product/${esc(heroItem.id)}'">
+            <div class="hero-caption">
+              <span><strong>${esc(heroItem.name)}</strong> · Signature Collection</span>
+              <span class="hero-prod-price">${inr(heroItem.price)}</span>
+            </div>
+            <div class="hero-prod-actions">
+              <a class="btn btn-ghost" style="padding:9px 16px;font-size:0.82rem" href="#/product/${esc(heroItem.id)}">View Details</a>
+              <button type="button" class="btn btn-gold" style="padding:9px 18px;font-size:0.82rem" onclick="addToCart('${esc(heroItem.id)}')" ${heroSt.available ? '' : 'disabled'}>${heroSt.available ? '+ Add to Cart' : 'Out of Stock'}</button>
+            </div>
           </div>
+        ` : ''}
+      </div>
+    </section>
+
+    <section class="store-trust-strip">
+      <div class="wrap store-trust-grid">
+        <div class="store-trust-item">
+          <div>✦</div>
+          <div><strong>Authentic Sacred Craft</strong><span>Considered materials &amp; mindful preparation</span></div>
+        </div>
+        <div class="store-trust-item">
+          <div>🚚</div>
+          <div><strong>24–48h Dispatch</strong><span>Tracked Pan-India courier delivery</span></div>
+        </div>
+        <div class="store-trust-item">
+          <div>🔒</div>
+          <div><strong>Secure Checkout</strong><span>Online UPI / Card ready &amp; COD options</span></div>
+        </div>
+        <div class="store-trust-item">
+          <div>💬</div>
+          <div><strong>Direct WhatsApp Desk</strong><span>Fast order updates &amp; personal support</span></div>
         </div>
       </div>
     </section>
 
-    <section class="block">
-      <div class="wrap">
-        <div class="about-grid">
-          <img src="${IMG('anjana-stage.jpg')}" alt="Anjana Reetoria — Television, Authorship &amp; Mentorship Journey" style="object-position:top center">
-          <div>
-            <span class="eyebrow">ABOUT ANJANA REETORIA · GWALIOR · MUMBAI · INDORE</span>
-            <h2>“Meaningful change begins with the way a person thinks, chooses and acts.”</h2>
-            <p>
-              Anjana Reetoria built her professional foundation across nearly two decades in the television and media industry—working in creative leadership, production, and content direction, including associations with <strong>MX Player</strong> and the <strong>Times Group</strong> as a creative consultant. That storytelling background shaped how she communicates ideas about mindset, money, and personal growth.
-            </p>
-            <p>
-              A defining chapter began with her book <em><strong>40 se 40 Crore: Lockdown ke woh 40 din</strong></em>, sharing her personal journey of starting anew in Mumbai as a single parent and shifting her relationship with money and opportunity—followed by <em><strong>Karodon Ki Baatein: My Million Dollar Advice</strong></em> on beliefs, action, and abundance.
-            </p>
-            <p>
-              Beyond books, her work as a life coach, spiritual mentor, and abundance coach integrates discipline, leadership, and conscious daily habits over shortcuts—alongside community service such as starting the <strong>Happiness Centre in Indore</strong> for senior citizens and supporting students and families.
-            </p>
-            <p>
-              <strong>Karoron ki Dukaan</strong> reflects this wider vision: bringing together prosperity-oriented essentials, books, spiritual education, and practical guidance in one purposeful space.
-            </p>
-          </div>
-        </div>
-
-        <div class="grid-3" style="margin-top:34px">
-          <div class="phil-card">
-            <div class="phil-num">01 · AUTHOR</div>
-            <h3>Author</h3>
-            <p>Books on mindset, money and abundance — including <em>40 se 40 Crore</em> and <em>Karodon Ki Baatein</em>.</p>
-          </div>
-          <div class="phil-card">
-            <div class="phil-num">02 · MENTOR</div>
-            <h3>Mentor</h3>
-            <p>Personal growth, conscious discipline, leadership and spiritual guidance through coaching and webinars.</p>
-          </div>
-          <div class="phil-card">
-            <div class="phil-num">03 · COMMUNITY &amp; STORE</div>
-            <h3>Karoron ki Dukaan</h3>
-            <p>Prosperity essentials, books, spiritual education and community initiatives including the Indore Happiness Centre.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block block-soft">
+    <section class="block block-soft" id="homeCollection">
       <div class="wrap">
         <div class="sec-top">
           <div>
-            <span class="eyebrow">KARORON KI DUKAAN · ALL ${PRODUCTS.length} PRODUCTS</span>
-            <h2>Explore the complete Shop collection.</h2>
-            <p>Swipe sideways to browse every consecrated essential, fragrance, ritual water, and printed book.</p>
+            <span class="eyebrow">SHOP THE COLLECTION · ${PRODUCTS.length} PRODUCTS</span>
+            <h2>Bestselling prosperity essentials &amp; sacred books.</h2>
+            <p>Browse by category or swipe sideways to add items straight to your cart.</p>
           </div>
           <div class="rv-toolbar">
-            <a class="btn btn-outline" href="#/products">Open Full Shop &rarr;</a>
+            <a class="btn btn-gold" href="#/products">Shop Now &rarr;</a>
           </div>
         </div>
+
+        <div class="pills" id="homeCatPills" style="margin-bottom:22px">
+          <button type="button" class="pill ${homeCatFilter === 'all' ? 'active' : ''}" data-cat="all" onclick="setHomeCat('all')">All (${PRODUCTS.length})</button>
+          ${Object.entries(CATS).map(([key, label]) => `
+            <button type="button" class="pill ${homeCatFilter === key ? 'active' : ''}" data-cat="${key}" onclick="setHomeCat('${key}')">${label} (${PRODUCTS.filter(p => p.cat === key).length})</button>
+          `).join('')}
+        </div>
+
         <div class="prod-rail" id="homeProdRail" aria-label="Scrollable Shop products">
-          ${PRODUCTS.map(cardHTML).join('')}
+          ${initialList.map(cardHTML).join('')}
         </div>
       </div>
     </section>
@@ -685,9 +979,9 @@ function renderHome() {
       <div class="wrap">
         <div class="sec-top">
           <div>
-            <span class="eyebrow">ACCOMPLISHMENT SAGAS</span>
-            <h2>Success Stories &amp; Clients’ Positive Feedback.</h2>
-            <p>Swipe sideways or tap any review card to open and zoom in clearly.</p>
+            <span class="eyebrow">VERIFIED CUSTOMER FEEDBACK</span>
+            <h2>Real Stories &amp; Client Reviews.</h2>
+            <p>Swipe sideways or tap any review screenshot to open and zoom in clearly.</p>
           </div>
           <div class="rv-toolbar">
             <button class="btn btn-outline" id="rvToggleAll" onclick="toggleReviewGrid()">View All ${REVIEWS.length}</button>
@@ -695,6 +989,28 @@ function renderHome() {
         </div>
         <div class="rv-wrap">
           <div class="rv-track" id="rvTrack" aria-label="Scrollable client reviews"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block block-soft">
+      <div class="wrap">
+        <div class="about-grid">
+          <img src="${IMG('anjana-stage.jpg')}" alt="Anjana Reetoria — Founder of Karoron ki Dukaan" style="object-position:top center">
+          <div>
+            <span class="eyebrow">FOUNDER &amp; VISION · GWALIOR · MUMBAI · INDORE</span>
+            <h2>Curated by Anjana Reetoria — built on clarity, discipline &amp; abundance.</h2>
+            <p>
+              Following nearly two decades in creative television leadership—including work with <strong>MX Player</strong> and the <strong>Times Group</strong>—author and mentor <strong>Anjana Reetoria</strong> wrote <em>40 se 40 Crore: Lockdown ke woh 40 din</em> and <em>Karodon Ki Baatein</em>, and founded initiatives including the <strong>Happiness Centre in Indore</strong>.
+            </p>
+            <p>
+              <strong>Karoron ki Dukaan</strong> brings this philosophy into tangible everyday objects—prosperity essentials, fragrances, ritual care, and printed literature made for purposeful daily practice.
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px">
+              <a class="btn btn-teal" href="#/products">Shop the Collection &rarr;</a>
+              <a class="btn btn-outline" href="#/about">Read Full Story</a>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -782,36 +1098,49 @@ function renderProduct(id) {
   if (!p) { renderShop(); return; }
   const off = p.mrp ? Math.round((1 - p.price / p.mrp) * 100) : 0;
   const related = PRODUCTS.filter(x => x.cat === p.cat && x.id !== p.id).slice(0, 4);
+  const st = stockInfo(p);
+  const ratingText = p.reviews > 0 ? `· ${p.reviews} verified reviews` : '· New Arrival';
+
+  trackEvent('ViewContent', {
+    content_ids: [p.id],
+    content_name: p.name,
+    content_type: 'product',
+    value: p.price,
+    currency: 'INR',
+  });
 
   app.innerHTML = `
     <section class="block" style="padding-top:34px">
       <div class="wrap">
-        <div class="crumb"><a href="#/home">Home</a> / <a href="#/products">Shop</a> / ${p.name}</div>
+        <div class="crumb"><a href="#/home">Home</a> / <a href="#/products">Shop</a> / ${esc(p.name)}</div>
         <div class="detail">
           <div class="big">${renderVisual(p)}</div>
           <div>
             <span class="eyebrow">${CATS[p.cat] || ''}</span>
-            <h1>${p.name}</h1>
+            <h1>${esc(p.name)}</h1>
             <div class="rating-line" style="margin-bottom:14px">
               <span class="star">★★★★★</span>
-              <strong>${p.rating.toFixed(1)}</strong>
-              <span>· ${p.reviews} verified reviews</span>
+              <strong>${Number(p.rating || 5).toFixed(1)}</strong>
+              <span>${ratingText}</span>
             </div>
             <div class="price-wrap" style="margin-bottom:10px">
               <span class="price" style="font-size:1.75rem">${inr(p.price)}</span>
               ${p.mrp ? `<span class="mrp" style="font-size:1rem">${inr(p.mrp)}</span><span style="color:var(--emerald);font-weight:700;font-size:0.88rem">${off}% OFF</span>` : ''}
             </div>
-            <p style="color:var(--emerald);font-weight:600;font-size:0.86rem">✓ In Stock · Pan-India Dispatch</p>
-            <p class="desc">${p.desc}</p>
-            ${p.feats ? `<ul class="feat">${p.feats.map(f => `<li>${f}</li>`).join('')}</ul>` : ''}
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px">
+              <span class="stock-pill ${st.cls}">${st.label}</span>
+              <span style="color:var(--muted);font-size:0.84rem">Pan-India Courier Dispatch · 24–48h Handling</span>
+            </div>
+            <p class="desc">${esc(p.desc)}</p>
+            ${p.feats && p.feats.length ? `<ul class="feat">${p.feats.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
             <div class="buy-row">
               <div class="qty">
                 <button id="qMinus" aria-label="Decrease">&minus;</button>
                 <span id="qVal">1</span>
                 <button id="qPlus" aria-label="Increase">+</button>
               </div>
-              <button class="btn btn-teal" style="flex:1;min-width:180px" id="pAdd">Add to Cart</button>
-              <button class="btn btn-gold" style="flex:1;min-width:160px" id="pBuy">Buy Now &rarr;</button>
+              <button class="btn btn-teal" style="flex:1;min-width:180px" id="pAdd" ${st.available ? '' : 'disabled'}>${st.available ? 'Add to Cart' : 'Out of Stock'}</button>
+              <button class="btn btn-gold" style="flex:1;min-width:160px" id="pBuy" ${st.available ? '' : 'disabled'}>${st.available ? 'Buy Now →' : 'Unavailable'}</button>
             </div>
           </div>
         </div>
@@ -1062,12 +1391,159 @@ function joinCircle(e) {
   toast('Welcome to the Karoron ki Dukaan circle');
 }
 
-/* ---------- ADMIN PANEL (Full Catalog CRUD, Direct /admin Route) ---------- */
+/* ---------- POLICIES (Shipping, Returns, Refund, Privacy) ---------- */
+const POLICIES = {
+  shipping: {
+    eyebrow: 'DISPATCH & LOGISTICS',
+    title: 'Shipping Policy',
+    updated: 'Last updated: December 2026',
+    sections: [
+      {
+        heading: 'Order Processing & Dispatch',
+        body: 'All physical items, prosperity anchors, fragrances, and printed books are inspected and packed within 24 to 48 business hours after order confirmation.',
+      },
+      {
+        heading: 'Delivery Timelines Across India',
+        bullets: [
+          'Metro & major cities: 3 to 5 business days post-dispatch.',
+          'Rest of India & remote pin codes: 5 to 8 business days depending on courier serviceability.',
+          'Orders placed on Sundays or public holidays begin processing on the next working day.',
+        ],
+      },
+      {
+        heading: 'Shipping Charges & Tracking',
+        body: 'Applicable shipping charges (if any) are communicated transparently at checkout or order confirmation. Tracking details are shared via WhatsApp or email once your parcel is handed to our courier partner.',
+      },
+      {
+        heading: 'Address Accuracy & Delivery Support',
+        body: 'Please verify your complete address, landmark, PIN code, and active WhatsApp number before confirming checkout. For address changes prior to dispatch, contact support@karoronkidukaan.com or +91 97553 65523.',
+      },
+    ],
+  },
+  returns: {
+    eyebrow: 'EXCHANGES & CARE',
+    title: 'Returns & Exchange Policy',
+    updated: 'Last updated: December 2026',
+    sections: [
+      {
+        heading: 'Eligibility for Returns or Replacement',
+        body: 'Because many of our pieces include sacred consecrated items, fragrances, and ritual consumables, returns or replacements are accepted strictly in the following cases within 48 hours of delivery:',
+        bullets: [
+          'You received a physically damaged item or broken packaging in transit.',
+          'You received an incorrect product different from your confirmed order.',
+          'An item listed in your invoice was missing from the parcel.',
+        ],
+      },
+      {
+        heading: 'Required Verification',
+        body: 'To process a replacement quickly, please share your Order ID along with a continuous 360-degree unboxing video clearly showing the shipping label and product condition on WhatsApp (+91 97553 65523) or support@karoronkidukaan.com within 48 hours.',
+      },
+      {
+        heading: 'Non-Returnable Items',
+        bullets: [
+          'Opened or used fragrances, attars, dhoopbatti packs, tilak, or ritual water bottles.',
+          'Printed books showing creases, markings, or water damage after delivery.',
+          'Items returned without prior authorization from our support desk.',
+        ],
+      },
+    ],
+  },
+  refund: {
+    eyebrow: 'CANCELLATIONS & SETTLEMENT',
+    title: 'Refund & Cancellation Policy',
+    updated: 'Last updated: December 2026',
+    sections: [
+      {
+        heading: 'Order Cancellations',
+        body: 'Orders may be cancelled prior to courier dispatch by contacting +91 97553 65523 or support@karoronkidukaan.com with your Order ID. Once a shipment has been handed to the courier partner, cancellations cannot be processed.',
+      },
+      {
+        heading: 'Refund Processing Timeline',
+        bullets: [
+          'Approved refunds for prepaid UPI, debit/credit card, or netbanking orders are initiated within 48 hours of approval.',
+          'Depending on your bank or UPI provider, funds typically credit back within 5 to 7 business days.',
+          'For Cash on Delivery orders eligible for a refund, settlement is issued via bank transfer / UPI after verification.',
+        ],
+      },
+      {
+        heading: 'Duplicate or Failed Payments',
+        body: 'If your account was debited during a failed online transaction without order confirmation, please share the transaction reference with our support desk so we can reconcile or trace the bank auto-reversal immediately.',
+      },
+    ],
+  },
+  privacy: {
+    eyebrow: 'DATA PROTECTION & CONSENT',
+    title: 'Privacy Policy',
+    updated: 'Last updated: December 2026',
+    sections: [
+      {
+        heading: 'Information We Collect',
+        body: 'When you browse, add items to your cart, or submit an order or inquiry on Karoron ki Dukaan, we collect the information you voluntarily provide:',
+        bullets: [
+          'Contact details: Full name, phone/WhatsApp number, and email address.',
+          'Delivery details: Street address, city, state, PIN code, and delivery instructions.',
+          'Order & device telemetry: Purchased items, payment mode/reference, and standard analytics signals when enabled.',
+        ],
+      },
+      {
+        heading: 'How We Use Your Information',
+        bullets: [
+          'To process, pack, ship, and confirm your orders via WhatsApp, phone, or email.',
+          'To resolve delivery, return, or concierge inquiries promptly.',
+          'To measure store performance and improve product presentation when Google Analytics or Meta Pixel tags are active.',
+        ],
+      },
+      {
+        heading: 'Payments & Data Security',
+        body: 'Online card, UPI, and netbanking details are processed exclusively through authorized payment gateway partners (such as Razorpay when active) over encrypted HTTPS connections—Karoron ki Dukaan never stores your raw card numbers or UPI PINs.',
+      },
+      {
+        heading: 'Your Rights & Contact',
+        body: 'We never sell or rent your personal data to third parties. To update or request deletion of your contact records, write to support@karoronkidukaan.com.',
+      },
+    ],
+  },
+};
+
+function renderPolicy(type = 'shipping') {
+  const key = POLICIES[type] ? type : 'shipping';
+  const pol = POLICIES[key];
+  app.innerHTML = `
+    <section class="block" style="padding-top:44px">
+      <div class="wrap policy-shell">
+        <div class="policy-nav">
+          <a class="policy-pill ${key === 'shipping' ? 'active' : ''}" href="#/policy/shipping">Shipping Policy</a>
+          <a class="policy-pill ${key === 'returns' ? 'active' : ''}" href="#/policy/returns">Returns &amp; Exchange</a>
+          <a class="policy-pill ${key === 'refund' ? 'active' : ''}" href="#/policy/refund">Refund Policy</a>
+          <a class="policy-pill ${key === 'privacy' ? 'active' : ''}" href="#/policy/privacy">Privacy Policy</a>
+        </div>
+
+        <div class="policy-card">
+          <span class="eyebrow">${pol.eyebrow}</span>
+          <h1 style="font-size:clamp(1.9rem,3.6vw,2.6rem);margin:6px 0 8px">${pol.title}</h1>
+          <div class="policy-meta">${pol.updated} · Karoron ki Dukaan · support@karoronkidukaan.com · +91 97553 65523</div>
+          ${pol.sections.map(sec => `
+            <div class="policy-block">
+              <h3>${sec.heading}</h3>
+              ${sec.body ? `<p>${sec.body}</p>` : ''}
+              ${sec.bullets ? `<ul>${sec.bullets.map(b => `<li>${b}</li>`).join('')}</ul>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
+/* ---------- ADMIN PANEL (Orders Dashboard, Catalog CRUD & Integrations — Direct /admin Route) ---------- */
 const ADMIN_PASSWORD = ''; // Leave empty while password lock is disabled; set a non-numeric/custom password here later when ready.
 let adminUnlocked = !ADMIN_PASSWORD;
+let adminTab = 'orders'; // 'orders' | 'products' | 'integrations'
 let adminEditId = null;
 let adminQuery = '';
 let adminDraftImg = '';
+let adminOrderFilter = 'All';
+let adminOrderQuery = '';
 
 function renderAdminFormMarkup() {
   const p = adminEditId ? byId(adminEditId) : null;
@@ -1149,9 +1625,18 @@ function renderAdminFormMarkup() {
         <input id="apReviews" type="number" min="0" value="${esc(p ? p.reviews : 0)}">
       </div>
       <div class="field">
-        <label for="apTagline">Short Tagline</label>
-        <input id="apTagline" value="${esc(p ? (p.tagline || '') : '')}" placeholder="Short one-line subtitle for Shop card">
+        <label for="apStock">Inventory Stock Status</label>
+        <select id="apStock">
+          <option value="in_stock" ${(!p || !p.stock || p.stock === 'in_stock') ? 'selected' : ''}>In Stock</option>
+          <option value="low_stock" ${(p && p.stock === 'low_stock') ? 'selected' : ''}>Low Stock</option>
+          <option value="out_of_stock" ${(p && p.stock === 'out_of_stock') ? 'selected' : ''}>Out of Stock</option>
+        </select>
       </div>
+    </div>
+
+    <div class="field">
+      <label for="apTagline">Short Tagline</label>
+      <input id="apTagline" value="${esc(p ? (p.tagline || '') : '')}" placeholder="Short one-line subtitle for Shop card">
     </div>
 
     <div class="field">
@@ -1226,7 +1711,7 @@ function drawAdminList() {
           : `<div class="admin-thumb" style="display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--teal-700)">${esc(p.name.charAt(0))}</div>`}
         <div class="admin-item-meta">
           <strong>${esc(p.name)}</strong>
-          <div class="admin-item-sub">${esc(CATS[p.cat] || p.cat)}${p.badge ? ' · ' + esc(p.badge) : ''}</div>
+          <div class="admin-item-sub">${esc(CATS[p.cat] || p.cat)}${p.badge ? ' · ' + esc(p.badge) : ''} · <span class="stock-pill ${stockInfo(p).cls}" style="padding:1px 7px">${stockInfo(p).label}</span></div>
           <div class="admin-item-price">${inr(p.price)}${p.mrp ? ` <span class="mrp">${inr(p.mrp)}</span>` : ''}</div>
         </div>
         <div class="admin-actions">
@@ -1250,6 +1735,132 @@ function unlockAdmin(e) {
   }
 }
 
+function setAdminTab(tab) {
+  adminTab = tab;
+  renderAdmin();
+}
+
+function updateOrderField(orderId, field, value) {
+  const orders = loadOrders();
+  const idx = orders.findIndex(o => o.id === orderId);
+  if (idx === -1) return;
+  orders[idx][field] = value;
+  saveOrders(orders);
+  toast(`Order ${orderId} updated`);
+  drawAdminOrders();
+}
+
+function deleteOrderRecord(orderId) {
+  if (!confirm(`Delete order ${orderId}?`)) return;
+  const orders = loadOrders().filter(o => o.id !== orderId);
+  saveOrders(orders);
+  toast(`Order ${orderId} removed`);
+  renderAdmin();
+}
+
+function exportOrdersCSV() {
+  const orders = loadOrders();
+  if (!orders.length) { toast('No orders to export'); return; }
+  const headers = ['OrderID', 'Date', 'Customer', 'Phone', 'Email', 'Address', 'City', 'State', 'PIN', 'Items', 'TotalINR', 'PaymentMode', 'PaymentStatus', 'OrderStatus'];
+  const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const rows = orders.map(o => [
+    o.id,
+    o.createdAt,
+    o.customer.name,
+    o.customer.phone,
+    o.customer.email,
+    o.customer.address,
+    o.customer.city,
+    o.customer.state,
+    o.customer.pin,
+    (o.items || []).map(i => `${i.name} x ${i.qty}`).join('; '),
+    o.total,
+    o.paymentLabel,
+    o.paymentStatus,
+    o.status,
+  ].map(csvCell).join(','));
+  const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'karoron-orders.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Exported karoron-orders.csv');
+}
+
+function drawAdminOrders() {
+  const host = document.getElementById('adminOrdersList');
+  if (!host) return;
+  const q = adminOrderQuery.trim().toLowerCase();
+  const orders = loadOrders().filter(o => {
+    const statusMatch = adminOrderFilter === 'All' || o.status === adminOrderFilter;
+    const textMatch = !q || (o.id + ' ' + o.customer.name + ' ' + o.customer.phone + ' ' + o.customer.city).toLowerCase().includes(q);
+    return statusMatch && textMatch;
+  });
+
+  if (!orders.length) {
+    host.innerHTML = `<div class="ord-card" style="text-align:center;padding:36px 20px;color:var(--muted)">No matching orders yet. Orders placed via Checkout appear here automatically.</div>`;
+    return;
+  }
+
+  host.innerHTML = orders.map(o => {
+    const itemsStr = (o.items || []).map(i => `${esc(i.name)} × ${i.qty}`).join(', ');
+    const stCls = o.status === 'Delivered' ? 'delivered' : o.status === 'Cancelled' ? 'cancelled' : '';
+    const custWa = buildWhatsAppOrderUrl(o, o.customer.phone);
+    return `
+      <div class="ord-card">
+        <div class="ord-top">
+          <div>
+            <strong style="font-size:1.02rem">${esc(o.id)}</strong> · <span style="font-weight:700;color:var(--teal-900)">${esc(o.customer.name)}</span>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:2px">
+              ${new Date(o.createdAt).toLocaleString('en-IN')} · ${esc(o.customer.phone)}${o.customer.email ? ' · ' + esc(o.customer.email) : ''}
+            </div>
+          </div>
+          <div style="text-align:right">
+            <strong style="font-size:1.15rem;color:var(--teal-900)">${inr(o.total)}</strong><br>
+            <span class="ord-badge ${stCls}">${esc(o.status)}</span>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-size:0.86rem;color:#354C47">
+          <div><strong>Items:</strong> ${itemsStr}</div>
+          <div style="margin-top:3px"><strong>Ship to:</strong> ${esc(o.customer.address)}, ${esc(o.customer.city)}, ${esc(o.customer.state)} - ${esc(o.customer.pin)}${o.customer.note ? ` (Note: ${esc(o.customer.note)})` : ''}</div>
+          <div style="margin-top:3px"><strong>Payment:</strong> ${esc(o.paymentLabel)} · <strong>${esc(o.paymentStatus)}</strong>${o.paymentId ? ` (${esc(o.paymentId)})` : ''}</div>
+        </div>
+        <div class="ord-controls">
+          <label style="font-size:0.78rem;font-weight:700;color:var(--muted)">Order Status:</label>
+          <select onchange="updateOrderField('${esc(o.id)}','status',this.value)">
+            ${['Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map(s => `<option value="${s}" ${o.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <label style="font-size:0.78rem;font-weight:700;color:var(--muted)">Payment:</label>
+          <select onchange="updateOrderField('${esc(o.id)}','paymentStatus',this.value)">
+            ${['Pending', 'Awaiting Online Payment', 'COD', 'Paid', 'Refunded'].map(s => `<option value="${s}" ${o.paymentStatus === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+          <a class="btn btn-wa admin-btn-sm" href="${custWa}" target="_blank" rel="noopener">WhatsApp Customer &rarr;</a>
+          <button type="button" class="act-btn del" onclick="deleteOrderRecord('${esc(o.id)}')">Delete</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function saveAdminIntegrations() {
+  INTEGRATIONS = {
+    razorpayKeyId: document.getElementById('intRzp').value.trim(),
+    whatsappMerchant: document.getElementById('intWaNum').value.trim() || '919755365523',
+    whatsappWebhookUrl: document.getElementById('intWaHook').value.trim(),
+    metaPixelId: document.getElementById('intMeta').value.trim(),
+    gaMeasurementId: document.getElementById('intGa').value.trim(),
+  };
+  localStorage.setItem(INTEGRATIONS_KEY, JSON.stringify(INTEGRATIONS));
+  trackersBooted = { meta: false, ga: false };
+  initTrackers();
+  toast('Integrations configuration saved locally');
+  renderAdmin();
+}
+
 function renderAdmin() {
   if (ADMIN_PASSWORD && !adminUnlocked) {
     app.innerHTML = `
@@ -1258,7 +1869,7 @@ function renderAdmin() {
           <div class="form-card">
             <span class="eyebrow">RESTRICTED ACCESS</span>
             <h1 style="font-size:1.7rem;margin-bottom:8px">Admin Access</h1>
-            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px">Enter your admin password to manage Shop products.</p>
+            <p style="font-size:0.88rem;color:var(--muted);margin-bottom:18px">Enter your admin password to manage Shop products and orders.</p>
             <form onsubmit="unlockAdmin(event)">
               <div class="field">
                 <label for="adminPassInput">Password</label>
@@ -1273,50 +1884,145 @@ function renderAdmin() {
     return;
   }
 
+  const allOrders = loadOrders();
+  const pendingCount = allOrders.filter(o => o.status === 'Pending' || o.status === 'Confirmed' || o.status === 'Packed').length;
+  const doneCount = allOrders.filter(o => o.status === 'Shipped' || o.status === 'Delivered').length;
+  const revenue = allOrders.filter(o => o.status !== 'Cancelled').reduce((s, o) => s + Number(o.total || 0), 0);
+
+  let bodyHTML = '';
+  if (adminTab === 'orders') {
+    bodyHTML = `
+      <div class="ord-stats">
+        <div class="ord-stat"><strong>${allOrders.length}</strong><span>Total Orders</span></div>
+        <div class="ord-stat"><strong>${pendingCount}</strong><span>Active / Pending</span></div>
+        <div class="ord-stat"><strong>${doneCount}</strong><span>Shipped &amp; Delivered</span></div>
+        <div class="ord-stat"><strong>${inr(revenue)}</strong><span>Gross Order Value</span></div>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="search-box">
+          <input id="ordSearch" type="search" placeholder="Search orders by Order ID, customer name, mobile, or city...">
+        </div>
+        <div class="admin-toolbar-actions">
+          <select id="ordStatusFilter" style="padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;font-family:inherit;font-size:0.84rem">
+            ${['All', 'Pending', 'Confirmed', 'Packed', 'Shipped', 'Delivered', 'Cancelled'].map(s => `<option value="${s}" ${adminOrderFilter === s ? 'selected' : ''}>Status: ${s}</option>`).join('')}
+          </select>
+          <button type="button" class="btn btn-outline admin-btn-sm" onclick="exportOrdersCSV()">Export Orders CSV</button>
+        </div>
+      </div>
+
+      <div class="ord-list" id="adminOrdersList"></div>
+    `;
+  } else if (adminTab === 'integrations') {
+    bodyHTML = `
+      <div class="int-grid">
+        <div class="int-card">
+          <span class="int-status ${INTEGRATIONS.razorpayKeyId ? 'ready' : 'pending'}">${INTEGRATIONS.razorpayKeyId ? 'Razorpay Active' : 'Awaiting Merchant Key ID'}</span>
+          <h3>Online Payment Gateway (Razorpay)</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">Paste your live Razorpay Key ID (e.g. <code>rzp_live_...</code>) to trigger UPI/Cards/NetBanking checkout directly.</p>
+          <div class="field"><label for="intRzp">Razorpay Key ID</label><input id="intRzp" value="${esc(INTEGRATIONS.razorpayKeyId)}" placeholder="rzp_live_xxxxxxxxxx"></div>
+        </div>
+
+        <div class="int-card">
+          <span class="int-status ${INTEGRATIONS.whatsappWebhookUrl ? 'ready' : 'ready'}">WhatsApp Click-to-Chat Active · ${INTEGRATIONS.whatsappWebhookUrl ? 'Webhook Set' : 'Webhook Optional'}</span>
+          <h3>WhatsApp Order Notifications</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">Pre-filled WhatsApp confirmation works immediately; add an AiSensy / Interakt / Cloud API webhook URL for server-side auto-send.</p>
+          <div class="field"><label for="intWaNum">Merchant WhatsApp Number</label><input id="intWaNum" value="${esc(INTEGRATIONS.whatsappMerchant)}" placeholder="919755365523"></div>
+          <div class="field" style="margin-bottom:0"><label for="intWaHook">WhatsApp Webhook URL (optional)</label><input id="intWaHook" value="${esc(INTEGRATIONS.whatsappWebhookUrl)}" placeholder="https://api.yourprovider.com/webhook"></div>
+        </div>
+
+        <div class="int-card">
+          <span class="int-status ${INTEGRATIONS.metaPixelId ? 'ready' : 'pending'}">${INTEGRATIONS.metaPixelId ? 'Meta Pixel Active' : 'Awaiting Meta Pixel ID'}</span>
+          <h3>Meta Pixel Integration</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">Automatically fires PageView, ViewContent, AddToCart, InitiateCheckout, and Purchase once your Pixel ID is saved.</p>
+          <div class="field" style="margin-bottom:0"><label for="intMeta">Meta Pixel ID</label><input id="intMeta" value="${esc(INTEGRATIONS.metaPixelId)}" placeholder="e.g. 123456789012345"></div>
+        </div>
+
+        <div class="int-card">
+          <span class="int-status ${INTEGRATIONS.gaMeasurementId ? 'ready' : 'pending'}">${INTEGRATIONS.gaMeasurementId ? 'GA4 Active' : 'Awaiting GA4 ID'}</span>
+          <h3>Google Analytics 4 (GA4)</h3>
+          <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px">Automatically loads gtag.js and records page_view, view_item, add_to_cart, begin_checkout, and purchase events.</p>
+          <div class="field" style="margin-bottom:0"><label for="intGa">GA4 Measurement ID</label><input id="intGa" value="${esc(INTEGRATIONS.gaMeasurementId)}" placeholder="G-XXXXXXXXXX"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap">
+        <button type="button" class="btn btn-teal" onclick="saveAdminIntegrations()">Save Integration Keys (Browser)</button>
+      </div>
+
+      <div class="ev-log">
+        <h3 style="margin-bottom:10px">Live Storefront Tracking Events (${sessionAnalyticsEvents.length})</h3>
+        ${sessionAnalyticsEvents.length
+          ? sessionAnalyticsEvents.map(ev => `<div class="ev-row"><span><strong>${esc(ev.event)}</strong> · <code>${esc(JSON.stringify(ev.params))}</code></span><span style="color:var(--muted)">${esc(ev.at)}</span></div>`).join('')
+          : '<p style="font-size:0.84rem;color:var(--muted)">Browse pages, view a product, or add to cart to inspect live events here.</p>'}
+      </div>
+    `;
+  } else {
+    bodyHTML = `
+      <div class="admin-toolbar">
+        <div class="search-box">
+          <input id="apSearch" type="search" placeholder="Search products by name, category, or description...">
+        </div>
+        <div class="admin-toolbar-actions">
+          <button type="button" class="btn btn-teal admin-btn-sm" onclick="startNewProduct()">+ Add New Product</button>
+          <button type="button" class="btn btn-outline admin-btn-sm" onclick="exportProducts()">Export JSON</button>
+          <button type="button" class="btn btn-outline admin-btn-sm" onclick="resetProducts()">Reset Defaults</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <div class="form-card admin-form-card" id="adminFormCard">
+          ${renderAdminFormMarkup()}
+        </div>
+        <div class="admin-list-card">
+          <div class="admin-list-head">
+            <h2 style="font-size:1.25rem;margin:0">All Shop Products</h2>
+            <span class="count-label" id="apCount">${PRODUCTS.length} ITEMS</span>
+          </div>
+          <div class="admin-items" id="adminItems"></div>
+        </div>
+      </div>
+    `;
+  }
+
   app.innerHTML = `
     <section class="shop-header">
       <div class="wrap">
-        <span class="eyebrow">STORE CATALOG MANAGER</span>
-        <h1>Admin Product Studio</h1>
-        <p>Edit existing products, rewrite descriptions, update prices or photos, and add new items to the Shop.</p>
+        <span class="eyebrow">STORE OPERATIONS &amp; CATALOG STUDIO</span>
+        <h1>Karoron ki Dukaan Admin</h1>
+        <p>Manage incoming customer orders, edit product inventory &amp; pricing, and verify tracking &amp; gateway integrations.</p>
 
-        <div class="admin-toolbar">
-          <div class="search-box">
-            <input id="apSearch" type="search" placeholder="Search products by name, category, or description...">
-          </div>
-          <div class="admin-toolbar-actions">
-            <button type="button" class="btn btn-teal admin-btn-sm" onclick="startNewProduct()">+ Add New Product</button>
-            <button type="button" class="btn btn-outline admin-btn-sm" onclick="exportProducts()">Export JSON</button>
-            <button type="button" class="btn btn-outline admin-btn-sm" onclick="resetProducts()">Reset Defaults</button>
-          </div>
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab ${adminTab === 'orders' ? 'active' : ''}" onclick="setAdminTab('orders')">Orders Dashboard (${allOrders.length})</button>
+          <button type="button" class="admin-tab ${adminTab === 'products' ? 'active' : ''}" onclick="setAdminTab('products')">Products &amp; Stock (${PRODUCTS.length})</button>
+          <button type="button" class="admin-tab ${adminTab === 'integrations' ? 'active' : ''}" onclick="setAdminTab('integrations')">Payments, WhatsApp &amp; Pixels</button>
         </div>
 
-        <div class="admin-grid">
-          <div class="form-card admin-form-card" id="adminFormCard">
-            ${renderAdminFormMarkup()}
-          </div>
-          <div class="admin-list-card">
-            <div class="admin-list-head">
-              <h2 style="font-size:1.25rem;margin:0">All Shop Products</h2>
-              <span class="count-label" id="apCount">${PRODUCTS.length} ITEMS</span>
-            </div>
-            <div class="admin-items" id="adminItems"></div>
-          </div>
-        </div>
+        ${bodyHTML}
       </div>
     </section>
   `;
 
-  const searchEl = document.getElementById('apSearch');
-  if (searchEl) {
-    searchEl.value = adminQuery;
-    searchEl.oninput = e => {
-      adminQuery = e.target.value;
-      drawAdminList();
-    };
+  if (adminTab === 'orders') {
+    const oSearch = document.getElementById('ordSearch');
+    const oFilter = document.getElementById('ordStatusFilter');
+    if (oSearch) {
+      oSearch.value = adminOrderQuery;
+      oSearch.oninput = e => { adminOrderQuery = e.target.value; drawAdminOrders(); };
+    }
+    if (oFilter) {
+      oFilter.onchange = e => { adminOrderFilter = e.target.value; drawAdminOrders(); };
+    }
+    drawAdminOrders();
+  } else if (adminTab === 'products') {
+    const searchEl = document.getElementById('apSearch');
+    if (searchEl) {
+      searchEl.value = adminQuery;
+      searchEl.oninput = e => { adminQuery = e.target.value; drawAdminList(); };
+    }
+    bindAdminFormEvents();
+    drawAdminList();
   }
-  bindAdminFormEvents();
-  drawAdminList();
 }
 
 function startNewProduct() {
@@ -1359,6 +2065,8 @@ function saveAdminProduct() {
   const rating = (!Number.isNaN(ratingRaw) && ratingRaw >= 1 && ratingRaw <= 5) ? ratingRaw : 5.0;
   const reviewsRaw = parseInt(document.getElementById('apReviews').value, 10);
   const reviews = (!Number.isNaN(reviewsRaw) && reviewsRaw >= 0) ? reviewsRaw : 0;
+  const stockEl = document.getElementById('apStock');
+  const stock = stockEl ? stockEl.value : 'in_stock';
   const img = document.getElementById('apImg').value.trim();
   const tagline = document.getElementById('apTagline').value.trim();
   const desc = document.getElementById('apDesc').value.trim();
@@ -1383,6 +2091,7 @@ function saveAdminProduct() {
     mrp,
     rating,
     reviews,
+    stock,
     img: img || IMG('dollar.jpg'),
     tagline: tagline || name,
     desc,
