@@ -120,13 +120,12 @@ const DEFAULT_PRODUCTS = [
     rating: 5.0,
     reviews: 0,
     img: IMG('shivshakti-dhoopbatti-tulsi.jpg'),
-    tagline: 'Divine Tulsi Fragrance for Daily Pooja & Positive Vibes (Per Box)',
-    desc: 'Bring divine fragrance and positive vibes to your home with ShivShakti Dhoopbatti – Tulsi. Let the divine fragrance of Tulsi create a peaceful, positive, and devotional atmosphere in your home and spiritual space. Price: ₹300 per box. To order, contact 8433558905 or add to cart here.',
+    tagline: 'Sacred Tulsi Fragrance for Daily Pooja & Positive Vibes',
+    desc: 'Bring divine fragrance and positive vibes to your home with ShivShakti Dhoopbatti – Tulsi. Let the sacred aroma of Tulsi create a peaceful, positive, and devotional atmosphere in your home and spiritual space every day.',
     feats: [
-      'Premium Tulsi fragrance — ₹300 per box',
-      'Perfect for daily pooja and peaceful home ambience',
-      'Adds a divine, devotional touch to your spiritual space',
-      'Order support contact: 8433558905',
+      'Premium Tulsi fragrance crafted for daily pooja',
+      'Creates a peaceful, positive, and devotional atmosphere at home',
+      'Adds a serene, divine touch to your spiritual space',
     ],
   },
   {
@@ -288,7 +287,7 @@ const DEFAULT_PRODUCTS = [
 ];
 
 const PRODUCTS_KEY = 'kkd_products_v1';
-const CATALOG_SYNC_KEY = 'kkd_catalog_sync_20261219';
+const CATALOG_SYNC_KEY = 'kkd_catalog_sync_20261219_2';
 
 function loadProducts() {
   try {
@@ -297,13 +296,25 @@ function loadProducts() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length) {
         if (!localStorage.getItem(CATALOG_SYNC_KEY)) {
+          const updatedIds = new Set(['shivshakti-dhoopbatti-tulsi']);
+          const defaultMap = new Map(DEFAULT_PRODUCTS.map(item => [item.id, item]));
           const existingIds = new Set(parsed.map(item => item.id));
+          let changed = false;
+          const synced = parsed.map(item => {
+            if (updatedIds.has(item.id) && defaultMap.has(item.id)) {
+              changed = true;
+              const fresh = defaultMap.get(item.id);
+              return { ...fresh, feats: Array.isArray(fresh.feats) ? [...fresh.feats] : [] };
+            }
+            return item;
+          });
           const additions = DEFAULT_PRODUCTS
             .filter(item => !existingIds.has(item.id))
             .map(p => ({ ...p, feats: Array.isArray(p.feats) ? [...p.feats] : [] }));
-          const merged = additions.length ? [...parsed, ...additions] : parsed;
+          if (additions.length) changed = true;
+          const merged = additions.length ? [...synced, ...additions] : synced;
           localStorage.setItem(CATALOG_SYNC_KEY, '1');
-          if (additions.length) localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
+          if (changed) localStorage.setItem(PRODUCTS_KEY, JSON.stringify(merged));
           return merged;
         }
         return parsed;
